@@ -170,21 +170,7 @@ public class AppDbContext : DbContext
 
 ---
 
-## 6. Primary Key and Foreign Key
-
-### Primary Key (PK)
-
-A Primary Key uniquely identifies each record in a table.
-
-Example: `RoleId` identifies each role.
-
-### Foreign Key (FK)
-
-A Foreign Key connects one table with another table.
-
-Example: `RoleId` in the User table refers to `RoleId` in the Role table.
-
-### Relationship Diagram
+### Relationship Diagram of primary key and foreign key
 
 ```text
         ROLES
@@ -294,33 +280,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 - `UseSqlServer()` — tells EF Core to use SQL Server.
 - `GetConnectionString("Default")` — reads the connection string named `Default` from `appsettings.json`.
 
-### Connection Flow
-
-```text
-appsettings.json
-(Connection String)
-        |
-        v
-   Program.cs
- (AddDbContext)
-        |
-        v
-   AppDbContext
-        |
-        v
-    SQL Server
-```
-
 **Important:** The connection string name in `Program.cs` must match the name in `appsettings.json`.
 
 ---
-
-## 10. Important Fluent API Methods
-
-| Method | Purpose |
-|---|---|
-| `HasKey()` | Configures Primary Key. |
-| `HasOne()` | Defines a relationship with one entity. |
-| `WithMany()` | Defines the many side of a relationship. |
-| `HasForeignKey()` | Configures Foreign Key. |
-| `OnDelete()` | Configures delete behavior. |
