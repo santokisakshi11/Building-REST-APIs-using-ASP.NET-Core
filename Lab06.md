@@ -24,13 +24,60 @@ Use package versions compatible with your project.
 
 ---
 
-## 2. What is an Entity?
+## 2. Understand the Project Folder Structure
 
-An **Entity** is a C# class that represents a table in a database.
+Before creating classes, let's understand where each file should be placed in an ASP.NET Core Web API project.
 
-For example, a Role table contains RoleId and RoleName. We create a C# class named `Role` to represent this table.
+```text
+Lab6
+│
+├── Controllers
+│
+├── Data
+│   └── AppDbContext.cs
+│
+├── Models
+│   ├── Role.cs
+│   ├── User.cs
+│   ├── Course.cs
+│   ├── Assignment.cs
+│   └── Submission.cs
+│
+├── appsettings.json
+│
+└── Program.cs
+```
+
+## 3. What is a Model?
+
+A **Model** is a C# class that represents the structure of data used in an application.
+
+For example, if our application manages roles, we create a `Role` model containing properties such as `RoleId` and `RoleName`.
+
+Models are generally stored inside the `Models` folder.
+
+**Example:**
+
+```text
+Models
+   |
+   └── Role.cs
+```
+
+### What is an Entity?
+
+An **Entity** is a class that Entity Framework Core maps to a database table.
+
+For example, the `Role` class represents the `Roles` table.
+
+In simple words:
+
+- Model is a class that represents application data.
+- When EF Core maps that class to a database table, it is called an Entity.
 
 ### Role.cs
+
+Create `Role.cs` inside the `Models` folder.
 
 ```csharp
 public class Role
@@ -39,15 +86,15 @@ public class Role
 
     public string RoleName { get; set; } = string.Empty;
 
-    public ICollection<User> Users { get; set; }
+    public ICollection<User> Users { get; set; } = new List<User>();
 }
 ```
 
 ### Understanding the properties
 
-- `RoleId`: Unique ID of each role. It is the Primary Key.
-- `RoleName`: Stores the name of the role, such as Admin, Student or Faculty.
-- `Users`: Navigation property that represents all users belonging to this role.
+- `RoleId`: Unique ID of each role. It will be the Primary Key.
+- `RoleName`: Stores the role name, such as Admin, Student or Faculty.
+- `Users`: Navigation property representing all users belonging to this role.
 
 For example, a Role table may contain:
 
@@ -59,7 +106,55 @@ For example, a Role table may contain:
 
 ---
 
-## 3. What is DbContext?
+## 4. What are Data Annotations?
+
+**Data Annotations are special attributes that we write above class properties to define rules and validations.**
+
+They help Entity Framework Core understand how properties should be configured.
+
+Data Annotations are written inside square brackets `[ ]`.
+
+For example:
+
+```csharp
+[Key]
+public int RoleId { get; set; }
+```
+
+Here, `[Key]` tells Entity Framework Core that `RoleId` is the Primary Key.
+
+### Common Data Annotations
+
+| Data Annotation | Purpose |
+|---|---|
+| `[Key]` | Defines a Primary Key. |
+| `[Required]` | Makes a property required. |
+| `[MaxLength(50)]` | Sets the maximum length of a string. |
+| `[ForeignKey("Role")]` | Specifies a Foreign Key property for a relationship. |
+
+### Example using Data Annotations
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+
+public class Role
+{
+    [Key]
+    public int RoleId { get; set; }
+
+    [Required]
+    [MaxLength(50)]
+    public string RoleName { get; set; } = string.Empty;
+
+    public ICollection<User> Users { get; set; } = new List<User>();
+}
+```
+
+**Remember:** Data Annotations allow us to define database rules directly inside the Model class.
+
+---
+
+## 5. What is DbContext?
 
 `DbContext` is a class provided by Entity Framework Core.
 
@@ -76,22 +171,9 @@ We use DbContext to:
 - Configure Primary Keys, Foreign Keys and relationships.
 
 ### Simple understanding
-
-```text
-C# Application
-      |
-      v
-   DbContext
-      |
-      v
-   Database
-```
-
 Instead of writing SQL queries for every operation, Entity Framework Core allows us to work with C# objects and translates our operations into SQL queries.
 
----
-
-## 4. What is DbSet?
+## 6. What is DbSet?
 
 `DbSet` represents a collection of entities and is generally mapped to a database table.
 
@@ -101,19 +183,13 @@ For example:
 public DbSet<Role> Roles { get; set; }
 ```
 
-Here:
-
-- `Role` is the entity class.
-- `Roles` is the DbSet.
-- `Roles` represents the Role table in the database.
-
 ### Example
 
 ```text
 DbSet<Role> Roles
         |
         v
-   ROLE TABLE
+   ROLES TABLE
 -----------------------
 RoleId | RoleName
 1      | Admin
@@ -123,39 +199,59 @@ RoleId | RoleName
 
 We can use `Roles` to perform database operations such as retrieving, adding, updating and deleting role records.
 
+**Easy way to remember:**
+
+- DbContext manages the database.
+- DbSet represents a particular table and its records.
+
 ---
 
-## 5. Create DbContext Class
+## 7. Create DbContext Class
 
-Create a folder named `Data` and add `AppDbContext.cs`.
+Create a folder named `Data` and add a class named `AppDbContext.cs`.
+
+```text
+Lab6
+   |
+   ├── Models
+   |      ├── Role.cs
+   |      └── User.cs
+   |
+   └── Data
+          └── AppDbContext.cs
+```
 
 ### AppDbContext.cs
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
+using Lab6.Models;
 
-public class AppDbContext : DbContext
+namespace Lab6.Data
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
+    public class AppDbContext : DbContext
     {
-    }
+        public AppDbContext(DbContextOptions<AppDbContext> options)
+            : base(options)
+        {
+        }
 
-    public DbSet<Role> Roles { get; set; }
-    public DbSet<User> Users { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<User> Users { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        // Role Primary Key
-        modelBuilder.Entity<Role>()
-            .HasKey(r => r.RoleId);
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Role Primary Key
+            modelBuilder.Entity<Role>()
+                .HasKey(r => r.RoleId);
 
-        // Role and User Relationship
-        modelBuilder.Entity<User>()
-            .HasOne(u => u.Role)
-            .WithMany(r => r.Users)
-            .HasForeignKey(u => u.RoleId)
-            .OnDelete(DeleteBehavior.NoAction);
+            // Role and User Relationship
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.RoleId)
+                .OnDelete(DeleteBehavior.NoAction);
+        }
     }
 }
 ```
@@ -164,89 +260,97 @@ public class AppDbContext : DbContext
 
 - `AppDbContext : DbContext` — our class inherits the functionality of EF Core's DbContext.
 - Constructor — receives database configuration and passes it to the base DbContext.
-- `DbSet<Role>` — represents the Role table.
-- `DbSet<User>` — represents the User table.
+- `DbSet<Role>` — represents the Roles table.
+- `DbSet<User>` — represents the Users table.
 - `OnModelCreating()` — used to configure entity properties, keys, relationships and other database rules.
 
 ---
 
-### Relationship Diagram of primary key and foreign key
+## 8. What is OnModelCreating()?
+
+`OnModelCreating()` is a method provided by Entity Framework Core inside the `DbContext` class.
+
+It is used to configure how our Models will be mapped to database tables.
+
+We use it to define:
+
+- Primary Keys.
+- Foreign Keys.
+- Relationships between tables.
+- Delete behaviors.
+- Other database rules.
+
+## 9. Configure Primary Key and Foreign Key Manually Using Fluent API
+
+We have already seen Data Annotations such as `[Key]` to define a Primary Key.
+
+Now, let's understand how to define the same rule manually using Fluent API.
+
+### A. Configure Primary Key
+
+```csharp
+modelBuilder.Entity<Role>()
+    .HasKey(r => r.RoleId);
+```
+
+This code defines RoleId as the Primary Key without using the `[Key]` attribute.
+
+### B. Configure Role and User Relationship
+
+```csharp
+modelBuilder.Entity<User>()
+    .HasOne(u => u.Role) //Each user is related to one role.
+    .WithMany(r => r.Users) //One role can have many users
+    .HasForeignKey(u => u.RoleId)
+    .OnDelete(DeleteBehavior.NoAction); //Prevent automatic delteion
+```
+
+### Relationship Diagram
 
 ```text
-        ROLES
-  -----------------
-  RoleId (PK)
-  RoleName
-        |
-        | One Role can have
-        | many Users
-        |
-        v
-        USERS
-  -----------------
-  UserId (PK)
-  UserName
-  RoleId (FK)
+          ROLES
+    -----------------
+    RoleId (PK)
+    RoleName
+          |
+          | One Role can have
+          | many Users
+          |
+          v
+          USERS
+    -----------------
+    UserId (PK)
+    UserName
+    RoleId (FK)
 ```
 
 For example, the Student role can be assigned to many users, but each user belongs to one role.
 
----
+### Difference between Data Annotations and Fluent API
 
-## 7. Relationship Mapping Using Fluent API
-
-```csharp
-// Role and User Relationship
-modelBuilder.Entity<User>()
-    .HasOne(u => u.Role)
-    .WithMany(r => r.Users)
-    .HasForeignKey(u => u.RoleId)
-    .OnDelete(DeleteBehavior.NoAction);
-```
-
-### Explanation
-
-| Code | Meaning |
+| Data Annotations | Fluent API |
 |---|---|
-| `Entity<User>()` | Configures the User entity. |
-| `HasOne(u => u.Role)` | One User has one Role. |
-| `WithMany(r => r.Users)` | One Role can have many Users. |
-| `HasForeignKey(u => u.RoleId)` | RoleId in User is the Foreign Key. |
-| `OnDelete(DeleteBehavior.NoAction)` | Prevents automatic deletion of related Users when a Role is deleted. |
+| Written above Model properties. | Written inside `OnModelCreating()`. |
+| Uses attributes such as `[Key]` and `[Required]`. | Uses methods such as `HasKey()` and `HasForeignKey()`. |
+| Easy for simple configurations. | Provides more control over database configuration. |
+| Example: `[Key]` | Example: `.HasKey(r => r.RoleId)` |
+
+**Important:** Both approaches can configure database rules. Fluent API takes precedence when the same configuration is specified in both places.
 
 ### Delete Behavior
+
+Delete behavior defines what happens to related records when a record is deleted.
 
 - `Cascade`: Automatically deletes related records.
 - `NoAction`: Does not automatically delete related records. The database prevents deletion if related records still exist.
 
 ---
 
-## 8. Connection String in appsettings.json
+## 10. Connection String in appsettings.json
 
 A **connection string** contains information required to connect our application to the database.
 
-Create or open `appsettings.json`.
-
-```json
-{
-  "ConnectionStrings": {
-    "Default": "Server=YOUR_SERVER_NAME;Database=CourseHubDb;Trusted_Connection=True;TrustServerCertificate=True;"
-  }
-}
-```
-
-### Understanding the connection string
-
-| Property | Meaning |
-|---|---|
-| `Server` | SQL Server instance name. |
-| `Database` | Database name to connect to. |
-| `Trusted_Connection=True` | Uses Windows Authentication. |
-| `TrustServerCertificate=True` | Trusts the server certificate for the connection. |
-
-### Example
-
-If your SQL Server name is `DESKTOP-ABC\\SQLEXPRESS` and database name is `CourseHubDb`:
+Open `appsettings.json`.
 
 ```json
 {
@@ -256,17 +360,14 @@ If your SQL Server name is `DESKTOP-ABC\\SQLEXPRESS` and database name is `Cours
 }
 ```
 
-**Note:** In JSON, a backslash must be written as `\\`.
-
-Replace the server and database names with your own.
-
 ---
 
-## 9. Register DbContext in Program.cs
+## 11. Register DbContext in Program.cs
 
 To use DbContext in our application, we must register it in `Program.cs`.
 
 ```csharp
+using Lab6.Data;
 using Microsoft.EntityFrameworkCore;
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -276,10 +377,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 ### Understanding the code
 
-- `AddDbContext()` — registers DbContext in the application's Dependency Injection container.
+- `AddDbContext()` — registers DbContext in the application's Dependency Injection container so it can be used in controllers and other services.
 - `UseSqlServer()` — tells EF Core to use SQL Server.
-- `GetConnectionString("Default")` — reads the connection string named `Default` from `appsettings.json`.
 
 **Important:** The connection string name in `Program.cs` must match the name in `appsettings.json`.
-
----
