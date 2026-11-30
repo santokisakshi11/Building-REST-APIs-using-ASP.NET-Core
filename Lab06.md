@@ -1,4 +1,4 @@
-# Lab 6: DbContext, Entities and PK/FK Mapping
+# Lab 06 | DbContext, Entities and PK/FK Mapping
 
 ## 1. Required NuGet Packages
 
