@@ -1095,40 +1095,7 @@ Do not manually create `MapperConfiguration` unless you specifically need manual
 
 ---
 
-## 12. Advantages and Disadvantages
-
-### A. Advantages of DTO
-
-- Improves security.
-- Controls API response.
-- Separates database and API contracts.
-- Supports validation.
-- Reduces unnecessary data.
-
-### B. Advantages of AutoMapper
-
-- Reduces manual coding.
-- Automatically maps matching properties.
-- Supports multiple mapping directions.
-- Makes controllers cleaner.
-- Helps maintain mappings in one place.
-
-### C. Disadvantages of DTO
-
-- We need to create additional classes.
-- Maintaining many DTOs can take time.
-- Changes may require updating mappings.
-
-### D. Disadvantages of AutoMapper
-
-- Mapping configuration can be confusing initially.
-- Runtime mapping errors can occur.
-- For very simple mappings, manual assignment may be easier.
-- It can make debugging more difficult because property assignments are not explicitly written in the controller.
-
----
-
-## 13. Difference Between DTO and AutoMapper
+## 12. Difference Between DTO and AutoMapper
 
 This is one of the most important viva questions.
 
@@ -1151,53 +1118,3 @@ DTO defines which properties should be received or returned by the API.
 AutoMapper automatically copies matching properties between objects.
 
 ---
-
-## 14. Important Viva Questions and Answers
-
-### 1. What is DTO?
-
-DTO stands for Data Transfer Object. It is used to transfer data between the client and server without exposing the complete database entity.
-
-### 2. Why do we use DTO?
-
-We use DTO to improve security, control API responses, separate database entities from API contracts and transfer only required data.
-
-### 3. What is AutoMapper?
-
-AutoMapper is a .NET library that automatically maps properties from one object to another object.
-
-### 4. What is Profile in AutoMapper?
-
-Profile is a class provided by AutoMapper where we define mapping configurations using CreateMap.
-
-### 5. What is CreateMap?
-
-CreateMap defines the source and destination types for mapping.
-
-Example:
-
-```csharp
-CreateMap<User, UserDTO>();
-```
-
-### 6. What is IMapper?
-
-IMapper is an AutoMapper interface used to perform object mapping inside controllers and other services.
-
-### 7. What is ReverseMap()?
-
-ReverseMap allows mapping in both directions between the source and destination types.
-
-### 8. What is Dependency Injection?
-
-Dependency Injection is a technique in which required objects are provided to a class instead of creating them manually.
-
-### 9. Can we use DTO without AutoMapper?
-
-Yes. We can manually assign properties from an Entity to a DTO. AutoMapper only reduces manual mapping code.
-
-### 10. Does AutoMapper create DTO classes?
-
-No. Developers create DTO classes. AutoMapper only maps data between existing classes.
-
-### 11. Is AutoMapper compulsory
