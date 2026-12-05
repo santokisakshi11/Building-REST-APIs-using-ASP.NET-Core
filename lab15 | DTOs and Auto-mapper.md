@@ -98,80 +98,9 @@ Notice that the Password property is not included in the DTO.
 
 ---
 
-## 2. Why do we need DTO?
-
-There are several reasons to use DTO in Web API.
-
-### A. Security
-
-We can hide sensitive information such as:
-
-- Password
-- Security tokens
-- Internal database information
-
-### B. Data Control
-
-We can decide which properties should be sent to the frontend.
-
-For example, the database contains 10 columns, but the frontend needs only 4 columns.
-
-We can create a DTO containing only those 4 properties.
-
-### C. Separation of Concerns
-
-DTO separates database entities from API request and response structures.
-
-If we change the database entity, we don't necessarily need to change the API response.
-
-### D. Validation
-
-We can apply validation rules to DTO properties.
-
-Example:
-
-```csharp
-using System.ComponentModel.DataAnnotations;
-
-public class StudentDTO
-{
-    public int StudentId { get; set; }
-
-    [Required]
-    public string Name { get; set; }
-
-    [Required]
-    [EmailAddress]
-    public string Email { get; set; }
-}
-```
-
-- `[Required]` means the field cannot be empty.
-- `[EmailAddress]` checks whether the email format is valid.
-
-### E. Reduce Unnecessary Data
-
-We transfer only the required information instead of sending the entire database entity.
-
----
-
 ## 3. Difference between Entity Model and DTO
 
 This is one of the most important concepts in this lab.
-
-### A. What is an Entity?
-
-An **Entity** is a class that Entity Framework Core maps to a database table.
-
-For example, the `User` class represents the `Users` table.
-
-It contains properties that represent the database structure.
-
-### B. What is DTO?
-
-A **DTO (Data Transfer Object)** is a class that contains only the required properties that we want to transfer between the API and frontend.
-
-It does not need to contain all the properties of the database entity.
 
 ### Visual Representation
 
@@ -245,65 +174,6 @@ Entity = Database Structure
 DTO = Data Transfer Structure
 
 ---
-
-## 4. Types of DTO
-
-DTOs can be created according to the operation being performed.
-
-For example, suppose we have a Student module.
-
-### A. Create DTO
-
-Used when inserting a new student.
-
-```csharp
-public class StudentCreateDTO
-{
-    public string Name { get; set; }
-
-    public string Email { get; set; }
-
-    public string Password { get; set; }
-
-    public int RoleId { get; set; }
-}
-```
-
-Notice that we don't need `StudentId` because the database generates it.
-
-### B. Read DTO
-
-Used when displaying student information.
-
-```csharp
-public class StudentReadDTO
-{
-    public int StudentId { get; set; }
-
-    public string Name { get; set; }
-
-    public string Email { get; set; }
-
-    public int RoleId { get; set; }
-}
-```
-
-Notice that we don't include Password.
-
-### C. Update DTO
-
-Used when updating student information.
-
-```csharp
-public class StudentUpdateDTO
-{
-    public string Name { get; set; }
-
-    public string Email { get; set; }
-
-    public int RoleId { get; set; }
-}
-```
 
 **Remember:**
 
@@ -384,8 +254,6 @@ We can simply write:
 ```csharp
 UserDTO dto = _mapper.Map<UserDTO>(user);
 ```
-
-That's it!
 
 AutoMapper automatically copies the matching properties from the User object into the UserDTO object.
 
