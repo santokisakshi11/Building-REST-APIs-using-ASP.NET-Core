@@ -338,22 +338,8 @@ By default, AutoMapper ignores source properties that do not have a matching des
 
 ## 7. Implement DTO and AutoMapper in ASP.NET Core Web API
 
-Now let's perform the practical implementation.
-
-We will use our Lab 6 Web API project.
-
 ### Step 1: Install AutoMapper
-
-Open Visual Studio:
-
-1. Right-click your project.
-2. Select Manage NuGet Packages.
-3. Search for `AutoMapper`.
-4. Install a version compatible with your project.
-
-Or use Package Manager Console:
-
-```powershell
+```
 Install-Package AutoMapper
 ```
 
@@ -416,14 +402,6 @@ namespace Lab6.DTO
 }
 ```
 
-### Understanding the properties
-
-- `UserId`: Identifies the user.
-- `Name`: Stores the user's name.
-- `Email`: Stores the user's email.
-- `RoleId`: Identifies the user's role.
-- `IsActive`: Shows whether the user is active.
-
 We have not included Password because we don't want to expose it in the response.
 
 ### Step 4: Create MappingProfile.cs
@@ -441,7 +419,8 @@ namespace Lab6.Profiles
     {
         public MappingProfile()
         {
-            CreateMap<User, UserDTO>();
+            CreateMap<User, UserDTO>(); //Entity to DTO
+            CreateMap<UserDTO, USer>(); //DTO to Entity
         }
     }
 }
@@ -517,22 +496,6 @@ Inside `builder.Services`, register AutoMapper:
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 ```
 
-### Example
-
-```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("Default")));
-
-builder.Services.AddAutoMapper(typeof(MappingProfile));
-
-var app = builder.Build();
-```
-
 ### Why do we register AutoMapper?
 
 ASP.NET Core uses Dependency Injection (DI).
@@ -572,35 +535,6 @@ namespace Lab6.Controllers
     }
 }
 ```
-
-### Understanding the constructor
-
-**1. IMapper variable**
-
-```csharp
-private readonly IMapper _mapper;
-```
-
-Creates a variable to use AutoMapper.
-
-**2. Constructor parameter**
-
-```csharp
-IMapper mapper
-```
-
-Receives AutoMapper through Dependency Injection.
-
-**3. Assignment**
-
-```csharp
-_mapper = mapper;
-```
-
-Stores the injected object so that we can use it throughout the controller.
-
-Now let's implement CRUD operations.
-
 ---
 
 ## 8. Implement CRUD using DTO and AutoMapper
@@ -613,37 +547,11 @@ public async Task<IActionResult> GetAll()
 {
     var users = await _context.Users.ToListAsync();
 
-    var userDTO = _mapper.Map<List<UserDTO>>(users);
+    var userDTO = _mapper.Map<List<UserDTO>>(users);  //Converts the list of User entities into a list of UserDTO objects.
 
     return Ok(userDTO);
 }
 ```
-
-### Explanation
-
-**Step 1:**
-
-```csharp
-var users = await _context.Users.ToListAsync();
-```
-
-Fetches all users from the database.
-
-**Step 2:**
-
-```csharp
-var userDTO = _mapper.Map<List<UserDTO>>(users);
-```
-
-Converts the list of User entities into a list of UserDTO objects.
-
-**Step 3:**
-
-```csharp
-return Ok(userDTO);
-```
-
-Returns the DTO list as an HTTP 200 response.
 
 ### B. GET – Get User By ID
 
@@ -664,31 +572,9 @@ public async Task<IActionResult> GetById(int id)
 }
 ```
 
-### Explanation
-
-1. Find the user using the ID.
-2. Check whether the user exists.
-3. Convert User into UserDTO.
-4. Return the DTO.
-
 ### C. POST – Add a New User
 
 For adding a user, we need to receive data from the frontend.
-
-For demonstration, we can use a separate `UserCreateDTO`.
-
-```csharp
-public class UserCreateDTO
-{
-    public string Name { get; set; }
-
-    public string Email { get; set; }
-
-    public string Password { get; set; }
-
-    public int RoleId { get; set; }
-}
-```
 
 Add this mapping inside MappingProfile:
 
@@ -702,55 +588,17 @@ Now POST:
 [HttpPost]
 public async Task<IActionResult> Create(UserCreateDTO dto)
 {
-    var user = _mapper.Map<User>(dto);
+    var user = _mapper.Map<User>(dto);  //Converts incoming DTO data into a User entity.
 
     _context.Users.Add(user);
 
     await _context.SaveChangesAsync();
 
-    var result = _mapper.Map<UserDTO>(user);
+    var result = _mapper.Map<UserDTO>(user);  //Converts the saved entity into a response DTO.
 
     return Ok(result);
 }
 ```
-
-### Explanation
-
-**1. Convert DTO into Entity**
-
-```csharp
-var user = _mapper.Map<User>(dto);
-```
-
-Converts incoming DTO data into a User entity.
-
-**2. Add user**
-
-```csharp
-_context.Users.Add(user);
-```
-
-Adds the user to the database context.
-
-**3. Save changes**
-
-```csharp
-await _context.SaveChangesAsync();
-```
-
-Saves the changes to the database.
-
-**4. Convert Entity into DTO**
-
-```csharp
-var result = _mapper.Map<UserDTO>(user);
-```
-
-Converts the saved entity into a response DTO.
-
-**Important Security Note:**
-
-In a real login system, never store a plain-text password. Hash it using a suitable password-hashing mechanism before saving it. AutoMapper does not provide password security.
 
 ### D. PUT – Update User
 
@@ -774,55 +622,6 @@ public async Task<IActionResult> Update(int id, UserCreateDTO dto)
     return Ok(result);
 }
 ```
-
-### Explanation
-
-**1. Find the existing user**
-
-```csharp
-var user = await _context.Users.FindAsync(id);
-```
-
-Finds the user using the given ID.
-
-**2. Check user**
-
-```csharp
-if (user == null)
-{
-    return NotFound();
-}
-```
-
-If the user does not exist, return 404 Not Found.
-
-**3. Map DTO into existing Entity**
-
-```csharp
-_mapper.Map(dto, user);
-```
-
-Copies matching properties from DTO into the existing User entity.
-
-Notice that we are not creating a new User object. We are updating the existing object.
-
-**4. Save changes**
-
-```csharp
-await _context.SaveChangesAsync();
-```
-
-Saves the updated information.
-
-**5. Return DTO**
-
-```csharp
-var result = _mapper.Map<UserDTO>(user);
-```
-
-Converts the updated entity into a response DTO.
-
-For a real application, use a dedicated update DTO and validate which fields the client is allowed to change.
 
 ### E. DELETE – Delete User
 
@@ -893,77 +692,7 @@ Use it when you want to update an existing database record.
 
 ---
 
-## 10. Test in Scalar
-
-After implementing everything:
-
-1. Build your project.
-2. Run your Web API.
-3. Open Scalar.
-4. Find the User endpoints.
-5. Execute GET, POST, PUT and DELETE.
-
-### Expected GET Response
-
-```json
-[
-  {
-    "userId": 1,
-    "name": "Sakshi",
-    "email": "sakshi@gmail.com",
-    "roleId": 2,
-    "isActive": true
-  }
-]
-```
-
-Notice that Password is not returned.
-
-**Expected Result:** Your API returns DTO data instead of directly returning the database entity.
-
----
-
-## 11. Common Errors in AutoMapper
-
-A common error is:
-
-```text
-System.MissingMethodException:
-Method not found:
-Void AutoMapper.MapperConfiguration..ctor(
-AutoMapper.MapperConfigurationExpression)
-```
-
-Let's understand some common reasons.
-
-| Error | Possible Solution |
-|---|---|
-| MissingMethodException | Check AutoMapper package version conflicts. |
-| Unable to resolve IMapper | Register AutoMapper in Program.cs. |
-| Missing type map configuration | Add CreateMap in MappingProfile. |
-| Namespace not found | Check using statements. |
-| Properties not mapped | Check property names and types. |
-| Null reference exception | Check whether the database entity exists. |
-
-### Fixing MissingMethodException
-
-For AutoMapper 13 or later:
-
-1. Keep the `AutoMapper` package.
-2. Remove the old `AutoMapper.Extensions.Microsoft.DependencyInjection` package if installed.
-3. Check whether multiple AutoMapper versions are referenced.
-4. Clean and rebuild your project.
-5. Register AutoMapper:
-
-```csharp
-builder.Services.AddAutoMapper(typeof(MappingProfile));
-```
-
-Do not manually create `MapperConfiguration` unless you specifically need manual configuration.
-
----
-
-## 12. Difference Between DTO and AutoMapper
+## 10. Difference Between DTO and AutoMapper
 
 This is one of the most important viva questions.
 
