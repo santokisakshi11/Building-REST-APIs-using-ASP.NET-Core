@@ -6,17 +6,7 @@ To decouple API contracts from database entities by creating Data Transfer Objec
 
 ---
 
-## 1. What is DTO?
-
-DTO stands for **Data Transfer Object**.
-
-A DTO is a simple C# class used to transfer data between different layers or between the client and the API.
-
-In simple words:
-
-**DTO decides which data should be sent to the client and which data should be received from the client.**
-
-Let's understand with an example.
+## 1. What is the Problem?
 
 Suppose we have a Student table in our database.
 
@@ -62,7 +52,9 @@ The frontend does not need the password to display the student's profile.
 
 This can create a security problem.
 
-### Solution: Use DTO
+---
+
+## 2. Solution to the Problem
 
 Create a separate class called `StudentDTO`.
 
@@ -98,7 +90,19 @@ Notice that the Password property is not included in the DTO.
 
 ---
 
-## 3. Difference between Entity Model and DTO
+## 3. What is DTO?
+
+DTO stands for **Data Transfer Object**.
+
+A DTO is a simple C# class used to transfer data between different layers or between the client and the API.
+
+In simple words:
+
+**DTO decides which data should be sent to the client and which data should be received from the client.**
+
+---
+
+## 4. Difference between Entity Model and DTO
 
 This is one of the most important concepts in this lab.
 
@@ -154,7 +158,7 @@ But the frontend only needs the following information:
        +---------------+
               |
               v
-         FRONTEND
+          FRONTEND
 ```
 
 ### Difference Table
@@ -175,6 +179,8 @@ DTO = Data Transfer Structure
 
 ---
 
+## 5. Types of DTOs
+
 **Remember:**
 
 - Create DTO → Used for inserting data.
@@ -185,7 +191,7 @@ These are common DTO design patterns. We don't have to create all three every ti
 
 ---
 
-## 5. What is AutoMapper?
+## 6. What is AutoMapper?
 
 AutoMapper is a library in .NET that automatically copies data from one object to another object.
 
@@ -261,7 +267,7 @@ AutoMapper automatically copies the matching properties from the User object int
 
 ---
 
-## 6. How does AutoMapper work?
+## 7. How does AutoMapper work?
 
 AutoMapper works using three main things:
 
@@ -302,8 +308,8 @@ CreateMap<User, UserDTO>();
            v
        STEP 2
       AUTOMAPPER
-    MappingProfile
- CreateMap<User, UserDTO>()
+     MappingProfile
+  CreateMap<User, UserDTO>()
            |
            |
            v
@@ -336,10 +342,11 @@ By default, AutoMapper ignores source properties that do not have a matching des
 
 ---
 
-## 7. Implement DTO and AutoMapper in ASP.NET Core Web API
+## 8. Implement DTO and AutoMapper in ASP.NET Core Web API
 
 ### Step 1: Install AutoMapper
-```
+
+```powershell
 Install-Package AutoMapper
 ```
 
@@ -420,7 +427,7 @@ namespace Lab6.Profiles
         public MappingProfile()
         {
             CreateMap<User, UserDTO>(); //Entity to DTO
-            CreateMap<UserDTO, USer>(); //DTO to Entity
+            CreateMap<UserDTO, User>(); //DTO to Entity
         }
     }
 }
@@ -461,7 +468,7 @@ CreateMap<User, UserDTO>().ReverseMap();
 
 `ReverseMap()` allows mapping in both directions.
 
-Without ReverseMap:
+**Without ReverseMap:**
 
 ```csharp
 CreateMap<User, UserDTO>();
@@ -469,7 +476,7 @@ CreateMap<User, UserDTO>();
 
 Only User → UserDTO is configured.
 
-With ReverseMap:
+**With ReverseMap:**
 
 ```csharp
 CreateMap<User, UserDTO>().ReverseMap();
@@ -535,9 +542,10 @@ namespace Lab6.Controllers
     }
 }
 ```
+
 ---
 
-## 8. Implement CRUD using DTO and AutoMapper
+## 9. Implement CRUD using DTO and AutoMapper
 
 ### A. GET – Get All Users
 
@@ -547,7 +555,7 @@ public async Task<IActionResult> GetAll()
 {
     var users = await _context.Users.ToListAsync();
 
-    var userDTO = _mapper.Map<List<UserDTO>>(users);  //Converts the list of User entities into a list of UserDTO objects.
+    var userDTO = _mapper.Map<List<UserDTO>>(users);
 
     return Ok(userDTO);
 }
@@ -588,13 +596,13 @@ Now POST:
 [HttpPost]
 public async Task<IActionResult> Create(UserCreateDTO dto)
 {
-    var user = _mapper.Map<User>(dto);  //Converts incoming DTO data into a User entity.
+    var user = _mapper.Map<User>(dto);
 
     _context.Users.Add(user);
 
     await _context.SaveChangesAsync();
 
-    var result = _mapper.Map<UserDTO>(user);  //Converts the saved entity into a response DTO.
+    var result = _mapper.Map<UserDTO>(user);
 
     return Ok(result);
 }
@@ -650,7 +658,7 @@ Here AutoMapper is not required because we are not transferring entity data into
 
 ---
 
-## 9. Important AutoMapper Methods
+## 10. Important AutoMapper Methods
 
 These two methods are very important for practical work and viva.
 
@@ -701,5 +709,3 @@ DTO defines which properties should be received or returned by the API.
 **AutoMapper = How should data be copied?**
 
 AutoMapper automatically copies matching properties between objects.
-
----
