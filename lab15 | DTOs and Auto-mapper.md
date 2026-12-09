@@ -692,18 +692,6 @@ Use it when you want to update an existing database record.
 
 ---
 
-## 10. Difference Between DTO and AutoMapper
-
-This is one of the most important viva questions.
-
-| DTO | AutoMapper |
-|---|---|
-| Stands for Data Transfer Object. | A library in .NET. |
-| Defines which data should be transferred. | Defines how data should be copied between objects. |
-| We create DTO classes manually. | We configure mapping using Profile. |
-| Controls API request and response structure. | Converts Entity objects into DTO objects and vice versa. |
-| Example: `UserDTO`. | Example: `_mapper.Map<UserDTO>(user)`. |
-
 ### Easy Way to Remember
 
 **DTO = What data should be transferred?**
