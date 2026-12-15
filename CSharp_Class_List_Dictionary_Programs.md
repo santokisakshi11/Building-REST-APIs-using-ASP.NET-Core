@@ -1,148 +1,65 @@
-# C# Class, Object, Constructor, List and Dictionary Programs
+# Lab 3 – C# Classes, Objects, Lists and Dictionary
 
-These five programs are written in **beginner-friendly C#**. Each
-program is independent, so create a separate Console App for each
-question or replace the contents of `Program.cs` before running the next
-program.
+## A1. Create a Faculty Class
 
-------------------------------------------------------------------------
+**Aim:** Write a program to create a class named `Faculty` with ID, Name, Age, Weight and Height as data members. Create two member functions: `GetFacultyDetails()` and `DisplayFacultyDetails()`.
 
-## 1. Faculty Class
+### Faculty.cs
 
-**Question:** Create a class named `Faculty` with ID, Name, Age, Weight
-and Height as data members. Create `GetFacultyDetails()` to accept
-details and `DisplayFacultyDetails()` to display them.
-
-### Solution
-
-``` csharp
-using System;
-
-class Faculty
+```csharp
+namespace Lab3
 {
-    int ID;
-    string Name;
-    int Age;
-    double Weight;
-    double Height;
-
-    public void GetFacultyDetails()
+    internal class Faculty
     {
-        Console.Write("Enter Faculty ID: ");
-        ID = Convert.ToInt32(Console.ReadLine());
+        public int ID;
+        public string Name;
+        public int Age;
+        public double Weight;
+        public double Height;
 
-        Console.Write("Enter Faculty Name: ");
-        Name = Console.ReadLine();
+        public void GetFacultyDetails()
+        {
+            Console.Write("Enter Faculty ID: ");
+            ID = Convert.ToInt32(Console.ReadLine());
 
-        Console.Write("Enter Age: ");
-        Age = Convert.ToInt32(Console.ReadLine());
+            Console.Write("Enter Name: ");
+            Name = Console.ReadLine();
 
-        Console.Write("Enter Weight: ");
-        Weight = Convert.ToDouble(Console.ReadLine());
+            Console.Write("Enter Age: ");
+            Age = Convert.ToInt32(Console.ReadLine());
 
-        Console.Write("Enter Height: ");
-        Height = Convert.ToDouble(Console.ReadLine());
-    }
+            Console.Write("Enter Weight: ");
+            Weight = Convert.ToDouble(Console.ReadLine());
 
-    public void DisplayFacultyDetails()
-    {
-        Console.WriteLine("\n--- Faculty Details ---");
-        Console.WriteLine("ID: " + ID);
-        Console.WriteLine("Name: " + Name);
-        Console.WriteLine("Age: " + Age);
-        Console.WriteLine("Weight: " + Weight);
-        Console.WriteLine("Height: " + Height);
-    }
-}
+            Console.Write("Enter Height: ");
+            Height = Convert.ToDouble(Console.ReadLine());
+        }
 
-class Program
-{
-    static void Main()
-    {
-        Faculty faculty = new Faculty();
-
-        faculty.GetFacultyDetails();
-        faculty.DisplayFacultyDetails();
+        public void DisplayFacultyDetails()
+        {
+            Console.WriteLine("\nFaculty ID: " + ID);
+            Console.WriteLine("Name: " + Name);
+            Console.WriteLine("Age: " + Age);
+            Console.WriteLine("Weight: " + Weight);
+            Console.WriteLine("Height: " + Height);
+        }
     }
 }
 ```
 
-### Explanation
+### Program.cs
 
--   `Faculty` is a class containing five data members.
--   `GetFacultyDetails()` takes input from the user.
--   `DisplayFacultyDetails()` displays the entered information.
--   `new Faculty()` creates one Faculty object.
-
-------------------------------------------------------------------------
-
-## 2. Employee Details for Five Employees
-
-**Question:** Create an `Employee` class with Emp_ID, Name, Department,
-Designation and Salary. Use `GetEmpDetails()` and `DisplayEmpDetails()`
-for five different employee objects.
-
-### Solution
-
-``` csharp
-using System;
-
-class Employee
+```csharp
+namespace Lab3
 {
-    int Emp_ID;
-    string Name;
-    string Department;
-    string Designation;
-    double Salary;
-
-    public void GetEmpDetails()
+    internal class Program
     {
-        Console.Write("Enter Employee ID: ");
-        Emp_ID = Convert.ToInt32(Console.ReadLine());
-
-        Console.Write("Enter Employee Name: ");
-        Name = Console.ReadLine();
-
-        Console.Write("Enter Department: ");
-        Department = Console.ReadLine();
-
-        Console.Write("Enter Designation: ");
-        Designation = Console.ReadLine();
-
-        Console.Write("Enter Salary: ");
-        Salary = Convert.ToDouble(Console.ReadLine());
-    }
-
-    public void DisplayEmpDetails()
-    {
-        Console.WriteLine("\n--- Employee Details ---");
-        Console.WriteLine("Employee ID: " + Emp_ID);
-        Console.WriteLine("Name: " + Name);
-        Console.WriteLine("Department: " + Department);
-        Console.WriteLine("Designation: " + Designation);
-        Console.WriteLine("Salary: " + Salary);
-    }
-}
-
-class Program
-{
-    static void Main()
-    {
-        Employee[] employees = new Employee[5];
-
-        for (int i = 0; i < 5; i++)
+        static void Main(string[] args)
         {
-            Console.WriteLine("\nEnter details of Employee " + (i + 1));
+            Faculty f1 = new Faculty();
 
-            employees[i] = new Employee();
-            employees[i].GetEmpDetails();
-        }
-
-        Console.WriteLine("\n========== All Employee Details ==========");
-
-        for (int i = 0; i < 5; i++)
-        {
-            employees[i].DisplayEmpDetails();
+            f1.GetFacultyDetails();
+            f1.DisplayFacultyDetails();
         }
     }
 }
@@ -150,480 +67,524 @@ class Program
 
 ### Explanation
 
--   `Employee[] employees = new Employee[5]` creates an array that can
-    store five Employee object references.
--   The first loop creates each object using `new Employee()` and
-    accepts its details.
--   The second loop displays the details of all five employees.
--   Each object stores its own employee information.
+- `Faculty` is a class containing five data members.
+- `f1` is an object of the Faculty class.
+- `GetFacultyDetails()` accepts input from the user.
+- `DisplayFacultyDetails()` displays the entered details.
 
-------------------------------------------------------------------------
+---
 
-## 3. Car Details Using a Constructor
+## A2. Create an Employee Class for Five Employees
 
-**Question:** Create a `Car` object with Make, Model, Year, FuelType and
-Horsepower details using a constructor.
+**Aim:** Create an `Employee` class with Emp_ID, Name, Department, Designation and Salary. Accept and display details for five employees.
 
-### Solution
+### Employee.cs
 
-``` csharp
-using System;
-
-class Car
+```csharp
+namespace Lab3
 {
-    string Make;
-    string Model;
-    int Year;
-    string FuelType;
-    int Horsepower;
-
-    public Car(string make, string model, int year, string fuelType, int horsepower)
+    internal class Employee
     {
-        Make = make;
-        Model = model;
-        Year = year;
-        FuelType = fuelType;
-        Horsepower = horsepower;
-    }
+        public int Emp_ID;
+        public string Name;
+        public string Department;
+        public string Designation;
+        public double Salary;
 
-    public void DisplayCarDetails()
-    {
-        Console.WriteLine("\n--- Premium Sports Car Details ---");
-        Console.WriteLine("Make: " + Make);
-        Console.WriteLine("Model: " + Model);
-        Console.WriteLine("Year: " + Year);
-        Console.WriteLine("Fuel Type: " + FuelType);
-        Console.WriteLine("Horsepower: " + Horsepower);
-    }
-}
+        public void GetEmpDetails()
+        {
+            Console.Write("Enter Employee ID: ");
+            Emp_ID = Convert.ToInt32(Console.ReadLine());
 
-class Program
-{
-    static void Main()
-    {
-        Car car = new Car("Porsche", "911", 2025, "Petrol", 640);
+            Console.Write("Enter Name: ");
+            Name = Console.ReadLine();
 
-        car.DisplayCarDetails();
+            Console.Write("Enter Department: ");
+            Department = Console.ReadLine();
+
+            Console.Write("Enter Designation: ");
+            Designation = Console.ReadLine();
+
+            Console.Write("Enter Salary: ");
+            Salary = Convert.ToDouble(Console.ReadLine());
+        }
+
+        public void DisplayEmpDetails()
+        {
+            Console.WriteLine("\nEmployee ID: " + Emp_ID);
+            Console.WriteLine("Name: " + Name);
+            Console.WriteLine("Department: " + Department);
+            Console.WriteLine("Designation: " + Designation);
+            Console.WriteLine("Salary: " + Salary);
+        }
     }
 }
 ```
 
-### Explanation
+### Program.cs
 
--   A constructor has the same name as its class: `Car`.
--   A constructor does not have a return type.
--   The constructor is called automatically when `new Car(...)` creates
-    the object.
--   The values passed while creating the object are assigned to the data
-    members.
--   Here, the car details are supplied directly in `Main()`. You can
-    change these values as required.
-
-------------------------------------------------------------------------
-
-## 4. Shopping Cart Using `List<CartItem>`
-
-**Question:** Implement a Shopping Cart using `List<CartItem>` with
-features to add items, remove items, view cart details and calculate the
-total amount with discount.
-
-### Solution
-
-``` csharp
-using System;
-using System.Collections.Generic;
-
-class CartItem
+```csharp
+namespace Lab3
 {
-    public string Name;
-    public double Price;
-    public int Quantity;
-
-    public CartItem(string name, double price, int quantity)
+    internal class Program
     {
-        Name = name;
-        Price = price;
-        Quantity = quantity;
-    }
-}
-
-class Program
-{
-    static void Main()
-    {
-        List<CartItem> cart = new List<CartItem>();
-        int choice;
-
-        do
+        static void Main(string[] args)
         {
-            Console.WriteLine("\n===== Shopping Cart =====");
-            Console.WriteLine("1. Add Item");
-            Console.WriteLine("2. Remove Item");
-            Console.WriteLine("3. View Cart");
-            Console.WriteLine("4. Calculate Total with Discount");
-            Console.WriteLine("5. Exit");
-            Console.Write("Enter your choice: ");
-            choice = Convert.ToInt32(Console.ReadLine());
+            Employee[] employees = new Employee[5];
 
-            switch (choice)
+            for (int i = 0; i < 5; i++)
             {
-                case 1:
-                    Console.Write("Enter item name: ");
-                    string name = Console.ReadLine();
+                employees[i] = new Employee();
 
-                    Console.Write("Enter price: ");
-                    double price = Convert.ToDouble(Console.ReadLine());
-
-                    Console.Write("Enter quantity: ");
-                    int quantity = Convert.ToInt32(Console.ReadLine());
-
-                    cart.Add(new CartItem(name, price, quantity));
-                    Console.WriteLine("Item added successfully.");
-                    break;
-
-                case 2:
-                    Console.Write("Enter item name to remove: ");
-                    string removeName = Console.ReadLine();
-
-                    bool removed = false;
-
-                    for (int i = 0; i < cart.Count; i++)
-                    {
-                        if (cart[i].Name.Equals(removeName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            cart.RemoveAt(i);
-                            removed = true;
-                            break;
-                        }
-                    }
-
-                    if (removed)
-                        Console.WriteLine("Item removed successfully.");
-                    else
-                        Console.WriteLine("Item not found.");
-                    break;
-
-                case 3:
-                    Console.WriteLine("\n--- Cart Items ---");
-
-                    if (cart.Count == 0)
-                    {
-                        Console.WriteLine("Cart is empty.");
-                    }
-                    else
-                    {
-                        foreach (CartItem item in cart)
-                        {
-                            Console.WriteLine(
-                                item.Name + " | Price: " + item.Price +
-                                " | Quantity: " + item.Quantity +
-                                " | Amount: " + (item.Price * item.Quantity));
-                        }
-                    }
-                    break;
-
-                case 4:
-                    double total = 0;
-
-                    foreach (CartItem item in cart)
-                    {
-                        total = total + (item.Price * item.Quantity);
-                    }
-
-                    double discount = 0;
-
-                    // Apply 10% discount when the total is Rs. 1000 or more.
-                    if (total >= 1000)
-                    {
-                        discount = total * 0.10;
-                    }
-
-                    double finalAmount = total - discount;
-
-                    Console.WriteLine("Total Amount: Rs. " + total);
-                    Console.WriteLine("Discount: Rs. " + discount);
-                    Console.WriteLine("Final Amount: Rs. " + finalAmount);
-                    break;
-
-                case 5:
-                    Console.WriteLine("Thank you for shopping!");
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid choice.");
-                    break;
+                Console.WriteLine("\nEnter Details of Employee " + (i + 1));
+                employees[i].GetEmpDetails();
             }
 
-        } while (choice != 5);
+            Console.WriteLine("\n----- Employee Details -----");
+
+            for (int i = 0; i < 5; i++)
+            {
+                employees[i].DisplayEmpDetails();
+            }
+        }
     }
 }
 ```
 
 ### Explanation
 
--   `CartItem` represents one item in the cart.
--   `List<CartItem>` stores multiple CartItem objects.
--   `cart.Add()` adds a new item to the list.
--   `cart.RemoveAt(i)` removes an item at a particular index.
--   `cart.Count` gives the number of items in the list.
--   The total is calculated as `Price * Quantity` for every item.
--   **Discount rule used in this example:** if the total is Rs. 1000 or
-    more, the customer receives a 10% discount. This is an example rule
-    and can be changed.
+- `Employee[] employees` creates an array to store five employee objects.
+- The first `for` loop accepts employee details.
+- The second `for` loop displays all employee details.
+- Each array position stores one Employee object.
 
-### Why use `List<CartItem>`?
+---
 
-A cart can contain a different number of items. A List can grow when
-items are added and shrink when items are removed. Each list element is
-a `CartItem` object containing the item's name, price and quantity.
+## A3. Create a Car Class Using Constructor
 
-------------------------------------------------------------------------
+**Aim:** Create a class named `Car` with Make, Model, Year, FuelType and Horsepower as data members. Initialize these members using a constructor and display the details.
 
-## 5. Product Catalog and Inventory Management Using `Dictionary<string, Product>`
+### Car.cs
 
-**Question:** Develop a Product Catalog and Inventory Management System
-using `Dictionary<string, Product>` with features for adding products,
-updating stock, searching and generating bills.
-
-### Solution
-
-``` csharp
-using System;
-using System.Collections.Generic;
-
-class Product
+```csharp
+namespace Lab3
 {
-    public string Name;
-    public double Price;
-    public int Stock;
-
-    public Product(string name, double price, int stock)
+    internal class Car
     {
-        Name = name;
-        Price = price;
-        Stock = stock;
+        public string Make;
+        public string Model;
+        public int Year;
+        public string FuelType;
+        public int Horsepower;
+
+        public Car(string make, string model, int year, string fuelType, int horsepower)
+        {
+            Make = make;
+            Model = model;
+            Year = year;
+            FuelType = fuelType;
+            Horsepower = horsepower;
+        }
+
+        public void DisplayCarDetails()
+        {
+            Console.WriteLine("Make: " + Make);
+            Console.WriteLine("Model: " + Model);
+            Console.WriteLine("Year: " + Year);
+            Console.WriteLine("Fuel Type: " + FuelType);
+            Console.WriteLine("Horsepower: " + Horsepower);
+        }
     }
 }
+```
 
-class Program
+### Program.cs
+
+```csharp
+namespace Lab3
 {
-    static void Main()
+    internal class Program
     {
-        Dictionary<string, Product> products =
-            new Dictionary<string, Product>();
-
-        int choice;
-
-        do
+        static void Main(string[] args)
         {
-            Console.WriteLine("\n===== Product Catalog and Inventory =====");
-            Console.WriteLine("1. Add Product");
-            Console.WriteLine("2. Update Stock");
-            Console.WriteLine("3. Search Product");
-            Console.WriteLine("4. Generate Bill");
-            Console.WriteLine("5. Display All Products");
-            Console.WriteLine("6. Exit");
-            Console.Write("Enter your choice: ");
-            choice = Convert.ToInt32(Console.ReadLine());
+            Car c1 = new Car("Porsche", "911", 2025, "Petrol", 640);
 
-            switch (choice)
+            c1.DisplayCarDetails();
+        }
+    }
+}
+```
+
+### Explanation
+
+- A constructor initializes the object's data members.
+- The constructor name must be the same as the class name.
+- When we create `new Car(...)`, the constructor is called automatically.
+- Values are passed through the constructor.
+
+---
+
+## A4. Shopping Cart Using List
+
+**Aim:** Create a shopping cart using `List<CartItem>` that supports adding items, removing items, viewing the cart and calculating the total bill with a discount.
+
+### CartItem.cs
+
+```csharp
+namespace Lab3
+{
+    internal class CartItem
+    {
+        public int ID;
+        public string Name;
+        public double Price;
+        public int Quantity;
+
+        public double GetAmount()
+        {
+            return Price * Quantity;
+        }
+
+        public void Display()
+        {
+            Console.WriteLine(ID + "\t" + Name + "\t" + Price + "\t" + Quantity + "\t" + GetAmount());
+        }
+    }
+}
+```
+
+### Program.cs
+
+```csharp
+namespace Lab3
+{
+    internal class Program
+    {
+        static List<CartItem> cart = new List<CartItem>();
+
+        static void Main(string[] args)
+        {
+            while (true)
             {
-                case 1:
-                    Console.Write("Enter Product ID: ");
-                    string id = Console.ReadLine();
+                Console.WriteLine("\n1. Add Item");
+                Console.WriteLine("2. Remove Item");
+                Console.WriteLine("3. View Cart");
+                Console.WriteLine("4. Calculate Total");
+                Console.WriteLine("5. Exit");
 
-                    if (products.ContainsKey(id))
-                    {
-                        Console.WriteLine("Product ID already exists.");
+                Console.Write("Enter Choice: ");
+                int choice = Convert.ToInt32(Console.ReadLine());
+
+                switch (choice)
+                {
+                    case 1:
+                        AddItem();
                         break;
-                    }
 
-                    Console.Write("Enter Product Name: ");
-                    string name = Console.ReadLine();
+                    case 2:
+                        RemoveItem();
+                        break;
 
-                    Console.Write("Enter Price: ");
-                    double price = Convert.ToDouble(Console.ReadLine());
+                    case 3:
+                        ViewCart();
+                        break;
 
-                    Console.Write("Enter Stock Quantity: ");
-                    int stock = Convert.ToInt32(Console.ReadLine());
+                    case 4:
+                        CalculateTotal();
+                        break;
 
-                    products.Add(id, new Product(name, price, stock));
-                    Console.WriteLine("Product added successfully.");
-                    break;
+                    case 5:
+                        return;
 
-                case 2:
-                    Console.Write("Enter Product ID: ");
-                    string updateId = Console.ReadLine();
+                    default:
+                        Console.WriteLine("Invalid Choice");
+                        break;
+                }
+            }
+        }
 
-                    if (products.ContainsKey(updateId))
-                    {
-                        Console.Write("Enter quantity to add to stock: ");
-                        int newStock = Convert.ToInt32(Console.ReadLine());
+        static void AddItem()
+        {
+            CartItem item = new CartItem();
 
-                        products[updateId].Stock =
-                            products[updateId].Stock + newStock;
+            Console.Write("Enter Item ID: ");
+            item.ID = Convert.ToInt32(Console.ReadLine());
 
-                        Console.WriteLine("Stock updated successfully.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Product not found.");
-                    }
-                    break;
+            Console.Write("Enter Item Name: ");
+            item.Name = Console.ReadLine();
 
-                case 3:
-                    Console.Write("Enter Product ID to search: ");
-                    string searchId = Console.ReadLine();
+            Console.Write("Enter Price: ");
+            item.Price = Convert.ToDouble(Console.ReadLine());
 
-                    if (products.ContainsKey(searchId))
-                    {
-                        Product p = products[searchId];
+            Console.Write("Enter Quantity: ");
+            item.Quantity = Convert.ToInt32(Console.ReadLine());
 
-                        Console.WriteLine("\nProduct Found");
-                        Console.WriteLine("Name: " + p.Name);
-                        Console.WriteLine("Price: " + p.Price);
-                        Console.WriteLine("Available Stock: " + p.Stock);
-                    }
-                    else
-                    {
-                        Console.WriteLine("Product not found.");
-                    }
-                    break;
+            cart.Add(item);
 
-                case 4:
-                    Console.Write("Enter Product ID: ");
-                    string billId = Console.ReadLine();
+            Console.WriteLine("Item Added Successfully");
+        }
 
-                    if (products.ContainsKey(billId))
-                    {
-                        Product p = products[billId];
+        static void RemoveItem()
+        {
+            Console.Write("Enter Item ID to Remove: ");
+            int id = Convert.ToInt32(Console.ReadLine());
 
-                        Console.Write("Enter purchase quantity: ");
-                        int purchaseQuantity =
-                            Convert.ToInt32(Console.ReadLine());
+            CartItem item = cart.Find(x => x.ID == id);
 
-                        if (purchaseQuantity > 0 && purchaseQuantity <= p.Stock)
-                        {
-                            double total = p.Price * purchaseQuantity;
+            if (item != null)
+            {
+                cart.Remove(item);
+                Console.WriteLine("Item Removed Successfully");
+            }
+            else
+            {
+                Console.WriteLine("Item Not Found");
+            }
+        }
 
-                            p.Stock = p.Stock - purchaseQuantity;
+        static void ViewCart()
+        {
+            Console.WriteLine("\nID\tName\tPrice\tQuantity\tAmount");
 
-                            Console.WriteLine("\n========== BILL ==========");
-                            Console.WriteLine("Product: " + p.Name);
-                            Console.WriteLine("Price: Rs. " + p.Price);
-                            Console.WriteLine("Quantity: " + purchaseQuantity);
-                            Console.WriteLine("Total Amount: Rs. " + total);
-                            Console.WriteLine("==========================");
-                            Console.WriteLine("Bill generated successfully.");
-                        }
-                        else
-                        {
-                            Console.WriteLine("Invalid quantity or insufficient stock.");
-                        }
-                    }
-                    else
-                    {
-                        Console.WriteLine("Product not found.");
-                    }
-                    break;
+            foreach (CartItem item in cart)
+            {
+                item.Display();
+            }
+        }
 
-                case 5:
-                    Console.WriteLine("\n--- All Products ---");
+        static void CalculateTotal()
+        {
+            double total = 0;
 
-                    if (products.Count == 0)
-                    {
-                        Console.WriteLine("No products available.");
-                    }
-                    else
-                    {
-                        foreach (KeyValuePair<string, Product> item in products)
-                        {
-                            Console.WriteLine(
-                                "ID: " + item.Key +
-                                " | Name: " + item.Value.Name +
-                                " | Price: " + item.Value.Price +
-                                " | Stock: " + item.Value.Stock);
-                        }
-                    }
-                    break;
-
-                case 6:
-                    Console.WriteLine("Exiting Inventory System.");
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid choice.");
-                    break;
+            foreach (CartItem item in cart)
+            {
+                total = total + item.GetAmount();
             }
 
-        } while (choice != 6);
+            Console.WriteLine("Total Amount: " + total);
+
+            if (total >= 5000)
+            {
+                double discount = total * 0.10;
+                total = total - discount;
+
+                Console.WriteLine("Discount: " + discount);
+            }
+
+            Console.WriteLine("Final Amount: " + total);
+        }
     }
 }
 ```
 
 ### Explanation
 
--   `Product` is a class that stores product name, price and stock.
--   `Dictionary<string, Product>` stores products as key-value pairs.
--   The **key** is the Product ID (`string`).
--   The **value** is the Product object.
--   `products.Add(id, new Product(...))` adds a product.
--   `products.ContainsKey(id)` checks whether a Product ID exists.
--   `products[id]` accesses the Product object for that ID.
--   During billing, the program checks stock, calculates the bill and
-    decreases the available stock.
+- `List<CartItem>` stores multiple cart item objects.
+- `cart.Add(item)` adds an item to the list.
+- `cart.Find(x => x.ID == id)` searches for an item using its ID.
+- `cart.Remove(item)` removes the selected item.
+- `foreach` displays all cart items.
+- A 10% discount is applied when the total amount is ₹5000 or more.
 
-### Example of Dictionary
+---
 
-Suppose these products are added:
+## A5. Product Catalog Using Dictionary
 
-  Key (Product ID)   Value (Product)
-  ------------------ -------------------------------
-  P101               Laptop, Rs. 50000, Stock: 5
-  P102               Mouse, Rs. 500, Stock: 20
-  P103               Keyboard, Rs. 1000, Stock: 10
+**Aim:** Create a product catalog using `Dictionary<string, Product>` that supports adding products, updating stock, searching products and generating bills.
 
-The Product ID is used to find the corresponding Product object quickly.
+### Product.cs
 
-------------------------------------------------------------------------
+```csharp
+namespace Lab3
+{
+    internal class Product
+    {
+        public string Name;
+        public double Price;
+        public int Stock;
 
-## Important Concepts to Remember
+        public void Display()
+        {
+            Console.WriteLine("Name: " + Name);
+            Console.WriteLine("Price: " + Price);
+            Console.WriteLine("Stock: " + Stock);
+        }
+    }
+}
+```
 
-  -----------------------------------------------------------------------
-  Concept                 Meaning                 Used in
-  ----------------------- ----------------------- -----------------------
-  Class                   A blueprint for         Programs 1--5
-                          creating objects        
+### Program.cs
 
-  Object                  An instance of a class  Programs 1--5
+```csharp
+namespace Lab3
+{
+    internal class Program
+    {
+        static Dictionary<string, Product> products = new Dictionary<string, Product>();
 
-  Method                  A function declared     Programs 1--2
-                          inside a class          
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("\n1. Add Product");
+                Console.WriteLine("2. Update Stock");
+                Console.WriteLine("3. Search Product");
+                Console.WriteLine("4. Generate Bill");
+                Console.WriteLine("5. Display Products");
+                Console.WriteLine("6. Exit");
 
-  Constructor             A special member called Program 3
-                          when an object is       
-                          created                 
+                Console.Write("Enter Choice: ");
+                int choice = Convert.ToInt32(Console.ReadLine());
 
-  Array                   Stores a fixed number   Program 2
-                          of elements             
+                switch (choice)
+                {
+                    case 1:
+                        AddProduct();
+                        break;
 
-  List                    Stores a collection     Program 4
-                          that can grow or shrink 
+                    case 2:
+                        UpdateStock();
+                        break;
 
-  Dictionary              Stores data as          Program 5
-                          key-value pairs         
-  -----------------------------------------------------------------------
+                    case 3:
+                        SearchProduct();
+                        break;
 
-## Practice Questions
+                    case 4:
+                        GenerateBill();
+                        break;
 
-1.  Add an email field to the Faculty class and display it.
-2.  Display the employee who receives the highest salary.
-3.  Take car details from the user and pass them to the constructor.
-4.  Modify the shopping cart so that it can increase the quantity of an
-    existing item.
-5.  Add a feature to the product catalog to display products whose stock
-    is below 5.
+                    case 5:
+                        DisplayProducts();
+                        break;
 
-**Note:** These are simple console-based examples for learning classes,
-objects, constructors, List and Dictionary. Input validation and
-database storage are not included.
+                    case 6:
+                        return;
+
+                    default:
+                        Console.WriteLine("Invalid Choice");
+                        break;
+                }
+            }
+        }
+
+        static void AddProduct()
+        {
+            Console.Write("Enter Product ID: ");
+            string id = Console.ReadLine();
+
+            if (products.ContainsKey(id))
+            {
+                Console.WriteLine("Product Already Exists");
+                return;
+            }
+
+            Product p = new Product();
+
+            Console.Write("Enter Product Name: ");
+            p.Name = Console.ReadLine();
+
+            Console.Write("Enter Price: ");
+            p.Price = Convert.ToDouble(Console.ReadLine());
+
+            Console.Write("Enter Stock: ");
+            p.Stock = Convert.ToInt32(Console.ReadLine());
+
+            products.Add(id, p);
+
+            Console.WriteLine("Product Added Successfully");
+        }
+
+        static void UpdateStock()
+        {
+            Console.Write("Enter Product ID: ");
+            string id = Console.ReadLine();
+
+            if (products.ContainsKey(id))
+            {
+                Console.Write("Enter New Stock: ");
+                products[id].Stock = Convert.ToInt32(Console.ReadLine());
+
+                Console.WriteLine("Stock Updated Successfully");
+            }
+            else
+            {
+                Console.WriteLine("Product Not Found");
+            }
+        }
+
+        static void SearchProduct()
+        {
+            Console.Write("Enter Product ID: ");
+            string id = Console.ReadLine();
+
+            if (products.ContainsKey(id))
+            {
+                products[id].Display();
+            }
+            else
+            {
+                Console.WriteLine("Product Not Found");
+            }
+        }
+
+        static void GenerateBill()
+        {
+            Console.Write("Enter Product ID: ");
+            string id = Console.ReadLine();
+
+            if (products.ContainsKey(id))
+            {
+                Console.Write("Enter Quantity: ");
+                int quantity = Convert.ToInt32(Console.ReadLine());
+
+                Product p = products[id];
+
+                if (quantity <= p.Stock && quantity > 0)
+                {
+                    double total = p.Price * quantity;
+
+                    p.Stock = p.Stock - quantity;
+
+                    Console.WriteLine("\n----- Bill -----");
+                    Console.WriteLine("Product Name: " + p.Name);
+                    Console.WriteLine("Price: " + p.Price);
+                    Console.WriteLine("Quantity: " + quantity);
+                    Console.WriteLine("Total Amount: " + total);
+                }
+                else
+                {
+                    Console.WriteLine("Insufficient Stock");
+                }
+            }
+            else
+            {
+                Console.WriteLine("Product Not Found");
+            }
+        }
+
+        static void DisplayProducts()
+        {
+            foreach (var item in products)
+            {
+                Console.WriteLine("\nProduct ID: " + item.Key);
+                item.Value.Display();
+            }
+        }
+    }
+}
+```
+
+### Explanation
+
+- `Dictionary<string, Product>` stores products using Product ID as the key.
+- `ContainsKey(id)` checks whether a product exists.
+- `products.Add(id, p)` adds a new product.
+- `products[id]` accesses a product using its ID.
+- `products[id].Stock` updates the product stock.
+- `foreach` displays all products.
+- When a bill is generated, the purchased quantity is deducted from available stock.
+
+---
+
+**Important:** Each question is a separate console program. Keep its model class and `Program.cs` together in its own project, because each program has its own `Main()` method.
