@@ -1,4 +1,4 @@
-# Lab 3 – C# Classes, Objects, Lists and Dictionary
+# Lab 02 – C# Classes, Objects, Lists and Dictionary
 
 ## A1. Create a Faculty Class
 
