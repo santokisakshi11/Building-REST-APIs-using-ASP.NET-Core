@@ -2,25 +2,33 @@
 
 ## 1. Aim
 
-To create Student and Subject model classes, create a Student Controller, and implement API action methods to:
+To develop a Student and Subject Management Web API using ASP.NET Core Web API and in-memory `List<T>` storage.
 
-1. Fetch all students.
-2. Fetch a single student using its ID.
-3. Fetch all subjects of a particular student.
+In this practical, we will:
 
-We will store student records in a static in-memory `List<Student>`.
+1. Create Student and Subject model classes.
+2. Pre-load five sample student records with their subjects.
+3. Implement GET APIs to fetch all students, a single student, and subjects of a particular student.
+4. Implement POST APIs to add students and subjects.
+5. Implement PUT APIs to update students and subjects.
+6. Implement DELETE APIs to delete students and subjects.
 
 ---
 
 ## 2. Practical Statement
 
-1. Create a `Student` class with a list of `Subject` objects.
-2. Create a `Subject` class.
-3. Pre-load sample student records with their subjects in a static in-memory `List<Student>`.
-4. Create `StudentController` with the following endpoints:
-   - Fetch all students.
-   - Fetch a single student by ID (return 404 if not found).
-   - Fetch subjects of a particular student.
+Develop a Web API for Student and Subject management using in-memory storage with `List<Student>`.
+
+Implement GET endpoints to fetch:
+- All students.
+- A single student using student ID.
+- Subjects of a particular student.
+
+Pre-load five sample student records.
+
+Extend the Student and Subject Management system by implementing POST, PUT, and DELETE endpoints for managing student and subject records using in-memory `List<T>` storage.
+
+---
 
 ## 3. What is an API?
 
@@ -38,8 +46,8 @@ In our practical:
 
 - The client sends a request to the Student API.
 - The Student Controller receives the request.
-- The controller searches for student information.
-- The API returns the requested student data.
+- The controller performs the required operation.
+- The API returns the requested information or a success message.
 
 ### Example
 
@@ -59,9 +67,7 @@ The API returns a list of students in JSON format.
 
 A Controller is a class that handles incoming HTTP requests and sends responses.
 
-In our practical, `StudentController` handles requests related to students.
-
-Example:
+In our practical, `StudentController` handles requests related to students and subjects.
 
 ```csharp
 public class StudentController : ControllerBase
@@ -85,7 +91,7 @@ public IActionResult GetAllStudent()
 
 This action method returns all students.
 
-### 4.3 What is Model?
+### 4.3 What is a Model?
 
 A Model represents the data or structure of an application.
 
@@ -129,25 +135,20 @@ Common responses:
 | Method | Meaning | Status Code |
 |---|---|---|
 | `Ok()` | Request successful | 200 |
-| `NotFound()` | Requested data not found | 404 |
+| `CreatedAtAction()` | Resource created | 201 |
 | `BadRequest()` | Invalid request | 400 |
-| `NoContent()` | Successful request with no response body | 204 |
+| `NotFound()` | Requested data not found | 404 |
 
-### 4.7 What is HTTP GET?
+### 4.7 What are HTTP Methods?
 
-GET is an HTTP method used to retrieve or read data from the server.
+HTTP methods specify what operation we want to perform on the server.
 
-Example:
-
-```csharp
-[HttpGet]
-public IActionResult GetAllStudent()
-{
-    return Ok(students);
-}
-```
-
-It fetches student records without modifying them.
+| HTTP Method | Purpose |
+|---|---|
+| GET | Retrieve data |
+| POST | Add new data |
+| PUT | Update existing data |
+| DELETE | Delete existing data |
 
 ---
 
@@ -311,8 +312,8 @@ namespace Lab4.Controllers
                 Name = "Sakshi",
                 Subjects = new List<Subject>
                 {
-                    new Subject { SubjectName = "DBMS-I", Marks = 98 },
-                    new Subject { SubjectName = "DBMS-II", Marks = 98 }
+                    new Subject { SubjectId = 1, SubjectName = "DBMS-I", Marks = 98 },
+                    new Subject { SubjectId = 2, SubjectName = "DBMS-II", Marks = 98 }
                 }
             },
 
@@ -322,8 +323,8 @@ namespace Lab4.Controllers
                 Name = "Lipsa",
                 Subjects = new List<Subject>
                 {
-                    new Subject { SubjectName = "Java", Marks = 98 },
-                    new Subject { SubjectName = "JavaScript", Marks = 98 }
+                    new Subject { SubjectId = 1, SubjectName = "Java", Marks = 98 },
+                    new Subject { SubjectId = 2, SubjectName = "JavaScript", Marks = 98 }
                 }
             },
 
@@ -333,8 +334,30 @@ namespace Lab4.Controllers
                 Name = "Daxa",
                 Subjects = new List<Subject>
                 {
-                    new Subject { SubjectName = "C", Marks = 98 },
-                    new Subject { SubjectName = "C#", Marks = 98 }
+                    new Subject { SubjectId = 1, SubjectName = "C", Marks = 98 },
+                    new Subject { SubjectId = 2, SubjectName = "C#", Marks = 98 }
+                }
+            },
+
+            new Student()
+            {
+                Id = 4,
+                Name = "Rahul",
+                Subjects = new List<Subject>
+                {
+                    new Subject { SubjectId = 1, SubjectName = "Python", Marks = 88 },
+                    new Subject { SubjectId = 2, SubjectName = "DBMS", Marks = 91 }
+                }
+            },
+
+            new Student()
+            {
+                Id = 5,
+                Name = "Priya",
+                Subjects = new List<Subject>
+                {
+                    new Subject { SubjectId = 1, SubjectName = "HTML", Marks = 93 },
+                    new Subject { SubjectId = 2, SubjectName = "JavaScript", Marks = 95 }
                 }
             }
         };
@@ -372,6 +395,131 @@ namespace Lab4.Controllers
             }
 
             return Ok(student.Subjects);
+        }
+
+        // Add a new student
+        [HttpPost]
+        public IActionResult AddStudent(Student student)
+        {
+            var existingStudent = students.FirstOrDefault(s => s.Id == student.Id);
+
+            if (existingStudent != null)
+            {
+                return BadRequest("Student with this ID already exists");
+            }
+
+            students.Add(student);
+
+            return CreatedAtAction(
+                nameof(GetStudentById),
+                new { id = student.Id },
+                student
+            );
+        }
+
+        // Update student
+        [HttpPut("{id}")]
+        public IActionResult UpdateStudent(int id, Student updatedStudent)
+        {
+            var student = students.FirstOrDefault(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            student.Name = updatedStudent.Name;
+
+            return Ok(student);
+        }
+
+        // Delete student
+        [HttpDelete("{id}")]
+        public IActionResult DeleteStudent(int id)
+        {
+            var student = students.FirstOrDefault(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            students.Remove(student);
+
+            return Ok("Student deleted successfully");
+        }
+
+        // Add subject to a student
+        [HttpPost("{id}/subjects")]
+        public IActionResult AddSubject(int id, Subject subject)
+        {
+            var student = students.FirstOrDefault(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            var existingSubject = student.Subjects
+                .FirstOrDefault(s => s.SubjectId == subject.SubjectId);
+
+            if (existingSubject != null)
+            {
+                return BadRequest("Subject with this ID already exists for this student");
+            }
+
+            student.Subjects.Add(subject);
+
+            return Ok(student);
+        }
+
+        // Update subject
+        [HttpPut("{id}/subjects/{subjectId}")]
+        public IActionResult UpdateSubject(int id, int subjectId, Subject updatedSubject)
+        {
+            var student = students.FirstOrDefault(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            var subject = student.Subjects
+                .FirstOrDefault(s => s.SubjectId == subjectId);
+
+            if (subject == null)
+            {
+                return NotFound("Subject not found");
+            }
+
+            subject.SubjectName = updatedSubject.SubjectName;
+            subject.Marks = updatedSubject.Marks;
+
+            return Ok(subject);
+        }
+
+        // Delete subject
+        [HttpDelete("{id}/subjects/{subjectId}")]
+        public IActionResult DeleteSubject(int id, int subjectId)
+        {
+            var student = students.FirstOrDefault(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            var subject = student.Subjects
+                .FirstOrDefault(s => s.SubjectId == subjectId);
+
+            if (subject == null)
+            {
+                return NotFound("Subject not found");
+            }
+
+            student.Subjects.Remove(subject);
+
+            return Ok("Subject deleted successfully");
         }
     }
 }
@@ -437,7 +585,7 @@ This creates a static list of Student objects.
 
 **Why static?**
 
-The list belongs to the controller class rather than an individual controller object. It can be accessed by the action methods without creating a new list for each method.
+The list belongs to the controller class rather than an individual controller object. It can be accessed by the action methods without creating a separate list for each method.
 
 #### 6. Creating Student Objects
 
@@ -448,8 +596,8 @@ new Student()
     Name = "Sakshi",
     Subjects = new List<Subject>
     {
-        new Subject { SubjectName = "DBMS-I", Marks = 98 },
-        new Subject { SubjectName = "DBMS-II", Marks = 98 }
+        new Subject { SubjectId = 1, SubjectName = "DBMS-I", Marks = 98 },
+        new Subject { SubjectId = 2, SubjectName = "DBMS-II", Marks = 98 }
     }
 }
 ```
@@ -466,7 +614,7 @@ This is called using a list of objects inside another object.
 
 ---
 
-# 7. Understanding the Three API Action Methods
+# 7. Understanding GET API Methods
 
 ## API 1: Get All Students
 
@@ -498,12 +646,12 @@ public IActionResult GetAllStudent()
     "name": "Sakshi",
     "subjects": [
       {
-        "subjectId": 0,
+        "subjectId": 1,
         "subjectName": "DBMS-I",
         "marks": 98
       },
       {
-        "subjectId": 0,
+        "subjectId": 2,
         "subjectName": "DBMS-II",
         "marks": 98
       }
@@ -514,29 +662,13 @@ public IActionResult GetAllStudent()
     "name": "Lipsa",
     "subjects": [
       {
-        "subjectId": 0,
+        "subjectId": 1,
         "subjectName": "Java",
         "marks": 98
       },
       {
-        "subjectId": 0,
+        "subjectId": 2,
         "subjectName": "JavaScript",
-        "marks": 98
-      }
-    ]
-  },
-  {
-    "id": 3,
-    "name": "Daxa",
-    "subjects": [
-      {
-        "subjectId": 0,
-        "subjectName": "C",
-        "marks": 98
-      },
-      {
-        "subjectId": 0,
-        "subjectName": "C#",
         "marks": 98
       }
     ]
@@ -544,7 +676,7 @@ public IActionResult GetAllStudent()
 ]
 ```
 
-**Note:** `SubjectId` appears as 0 because the provided code does not assign values to it. The integer property gets its default value, which is 0.
+The complete response will contain all five pre-loaded students.
 
 ## API 2: Get Student By ID
 
@@ -621,12 +753,12 @@ If the student exists, the API returns the student information with status code 
   "name": "Lipsa",
   "subjects": [
     {
-      "subjectId": 0,
+      "subjectId": 1,
       "subjectName": "Java",
       "marks": 98
     },
     {
-      "subjectId": 0,
+      "subjectId": 2,
       "subjectName": "JavaScript",
       "marks": 98
     }
@@ -713,12 +845,12 @@ Returns only the subject list of the selected student.
 ```json
 [
   {
-    "subjectId": 0,
+    "subjectId": 1,
     "subjectName": "DBMS-I",
     "marks": 98
   },
   {
-    "subjectId": 0,
+    "subjectId": 2,
     "subjectName": "DBMS-II",
     "marks": 98
   }
@@ -727,41 +859,354 @@ Returns only the subject list of the selected student.
 
 ---
 
-# 8. API Endpoint Summary
+# 8. Understanding POST API Methods
 
-| No. | HTTP Method | Endpoint | Purpose |
-|---|---|---|---|
-| 1 | GET | `/api/Student` | Get all students |
-| 2 | GET | `/api/Student/{id}` | Get student by ID |
-| 3 | GET | `/api/Student/{id}/subjects` | Get subjects of a student |
+## 8.1 What is HTTP POST?
 
-### Status Codes
+POST is an HTTP method used to add new data to the server.
 
-| Status Code | Meaning |
-|---|---|
-| 200 | OK – Request successful |
-| 404 | Not Found – Student does not exist |
+In this practical, POST is used to:
+
+- Add a new student.
+- Add a new subject to a student.
+
+## API 4: Add a New Student
+
+```csharp
+[HttpPost]
+public IActionResult AddStudent(Student student)
+{
+    var existingStudent = students.FirstOrDefault(s => s.Id == student.Id);
+
+    if (existingStudent != null)
+    {
+        return BadRequest("Student with this ID already exists");
+    }
+
+    students.Add(student);
+
+    return CreatedAtAction(
+        nameof(GetStudentById),
+        new { id = student.Id },
+        student
+    );
+}
+```
+
+### Explanation
+
+1. `[HttpPost]` tells ASP.NET Core that this method handles POST requests.
+2. `Student student` receives the new student details from the request body.
+3. `FirstOrDefault()` checks whether the same student ID already exists.
+4. If the ID already exists, `BadRequest()` returns status code 400.
+5. `students.Add(student)` adds the new student to the in-memory list.
+6. `CreatedAtAction()` returns status code 201 Created along with the created student.
+
+### API URL
+
+`POST https://localhost:<port>/api/Student`
+
+### Request Body (JSON)
+
+```json
+{
+  "id": 6,
+  "name": "Aarav",
+  "subjects": [
+    {
+      "subjectId": 1,
+      "subjectName": "C#",
+      "marks": 90
+    }
+  ]
+}
+```
+
+### Expected Result
+
+A new student with ID 6 is added to the list.
+
+Response status code:
+
+`201 Created`
+
+## API 5: Add a Subject to a Student
+
+```csharp
+[HttpPost("{id}/subjects")]
+public IActionResult AddSubject(int id, Subject subject)
+{
+    var student = students.FirstOrDefault(s => s.Id == id);
+
+    if (student == null)
+    {
+        return NotFound("Student not found");
+    }
+
+    var existingSubject = student.Subjects
+        .FirstOrDefault(s => s.SubjectId == subject.SubjectId);
+
+    if (existingSubject != null)
+    {
+        return BadRequest("Subject with this ID already exists for this student");
+    }
+
+    student.Subjects.Add(subject);
+
+    return Ok(student);
+}
+```
+
+### Explanation
+
+1. The student ID is received from the URL.
+2. The subject details are received from the request body.
+3. The API first searches for the student.
+4. If the student does not exist, it returns `404 Not Found`.
+5. It checks whether the subject ID already exists for that student.
+6. `student.Subjects.Add(subject)` adds the new subject to that student's subject list.
+7. `Ok(student)` returns the updated student details.
+
+### API URL
+
+`POST https://localhost:<port>/api/Student/1/subjects`
+
+### Request Body (JSON)
+
+```json
+{
+  "subjectId": 3,
+  "subjectName": "Python",
+  "marks": 89
+}
+```
+
+### Expected Result
+
+Python is added to the subject list of student ID 1.
 
 ---
 
-# 9. Important Difference: GET and CRUD
+# 9. Understanding PUT API Methods
 
-CRUD stands for:
+## 9.1 What is HTTP PUT?
 
-| Operation | Meaning | HTTP Method |
+PUT is an HTTP method used to update existing data.
+
+In this practical, PUT is used to:
+
+- Update student information.
+- Update subject information.
+
+## API 6: Update a Student
+
+```csharp
+[HttpPut("{id}")]
+public IActionResult UpdateStudent(int id, Student updatedStudent)
+{
+    var student = students.FirstOrDefault(s => s.Id == id);
+
+    if (student == null)
+    {
+        return NotFound("Student not found");
+    }
+
+    student.Name = updatedStudent.Name;
+
+    return Ok(student);
+}
+```
+
+### Explanation
+
+1. `[HttpPut("{id}")]` accepts the student ID from the URL.
+2. `Student updatedStudent` receives the updated student data from the request body.
+3. `FirstOrDefault()` searches for the student whose ID matches the URL ID.
+4. If the student is not found, the API returns `404 Not Found`.
+5. `student.Name = updatedStudent.Name` changes the student's name.
+6. `Ok(student)` returns the updated student with status code 200.
+
+### API URL
+
+`PUT https://localhost:<port>/api/Student/2`
+
+### Request Body (JSON)
+
+```json
+{
+  "id": 2,
+  "name": "Lipsa Patel",
+  "subjects": []
+}
+```
+
+### Expected Result
+
+The name of student ID 2 is updated to `Lipsa Patel`.
+
+**Note:** This example updates only the student's name. It does not replace the student's subject list.
+
+## API 7: Update a Subject
+
+```csharp
+[HttpPut("{id}/subjects/{subjectId}")]
+public IActionResult UpdateSubject(int id, int subjectId, Subject updatedSubject)
+{
+    var student = students.FirstOrDefault(s => s.Id == id);
+
+    if (student == null)
+    {
+        return NotFound("Student not found");
+    }
+
+    var subject = student.Subjects
+        .FirstOrDefault(s => s.SubjectId == subjectId);
+
+    if (subject == null)
+    {
+        return NotFound("Subject not found");
+    }
+
+    subject.SubjectName = updatedSubject.SubjectName;
+    subject.Marks = updatedSubject.Marks;
+
+    return Ok(subject);
+}
+```
+
+### Explanation
+
+1. The URL contains both the student ID and subject ID.
+2. The API first finds the student.
+3. It then searches for the subject inside that student's subject list.
+4. If either record is missing, the API returns `404 Not Found`.
+5. The subject name and marks are updated.
+6. `Ok(subject)` returns the updated subject.
+
+### API URL
+
+`PUT https://localhost:<port>/api/Student/1/subjects/3`
+
+### Request Body (JSON)
+
+```json
+{
+  "subjectId": 3,
+  "subjectName": "Python Programming",
+  "marks": 94
+}
+```
+
+### Expected Result
+
+The subject name and marks of subject ID 3 belonging to student ID 1 are updated.
+
+---
+
+# 10. Understanding DELETE API Methods
+
+## 10.1 What is HTTP DELETE?
+
+DELETE is an HTTP method used to remove existing data from the server.
+
+In this practical, DELETE is used to:
+
+- Delete a student.
+- Delete a subject from a student.
+
+## API 8: Delete a Student
+
+```csharp
+[HttpDelete("{id}")]
+public IActionResult DeleteStudent(int id)
+{
+    var student = students.FirstOrDefault(s => s.Id == id);
+
+    if (student == null)
+    {
+        return NotFound("Student not found");
+    }
+
+    students.Remove(student);
+
+    return Ok("Student deleted successfully");
+}
+```
+
+### Explanation
+
+1. `[HttpDelete("{id}")]` accepts the student ID from the URL.
+2. `FirstOrDefault()` searches for the student.
+3. If the student does not exist, `NotFound()` returns status code 404.
+4. `students.Remove(student)` removes the student from the list.
+5. `Ok()` returns a success message with status code 200.
+
+### API URL
+
+`DELETE https://localhost:<port>/api/Student/2`
+
+### Expected Result
+
+Student ID 2 and the subjects stored inside that student object are removed from the list.
+
+## API 9: Delete a Subject
+
+```csharp
+[HttpDelete("{id}/subjects/{subjectId}")]
+public IActionResult DeleteSubject(int id, int subjectId)
+{
+    var student = students.FirstOrDefault(s => s.Id == id);
+
+    if (student == null)
+    {
+        return NotFound("Student not found");
+    }
+
+    var subject = student.Subjects
+        .FirstOrDefault(s => s.SubjectId == subjectId);
+
+    if (subject == null)
+    {
+        return NotFound("Subject not found");
+    }
+
+    student.Subjects.Remove(subject);
+
+    return Ok("Subject deleted successfully");
+}
+```
+
+### Explanation
+
+1. The API receives the student ID and subject ID from the URL.
+2. It searches for the student.
+3. It searches for the subject inside the student's subject list.
+4. If the student or subject is not found, it returns `404 Not Found`.
+5. `student.Subjects.Remove(subject)` removes only that subject.
+6. `Ok()` returns a success message.
+
+### API URL
+
+`DELETE https://localhost:<port>/api/Student/1/subjects/3`
+
+### Expected Result
+
+Only subject ID 3 is removed from student ID 1. The student and the other subjects remain in the list.
+
+---
+
+### HTTP Status Codes
+
+| Status Code | Meaning | When it is used |
 |---|---|---|
-| Create | Add new data | POST |
-| Read | Fetch data | GET |
-| Update | Modify existing data | PUT |
-| Delete | Remove data | DELETE |
-
-**In this practical, we have implemented only Read operations using GET.**
-
-POST, PUT, and DELETE are not implemented in the provided code. Therefore, do not say that all four CRUD operations are completed.
+| 200 | OK | Data fetched, updated, or deleted successfully |
+| 201 | Created | New student created successfully |
+| 400 | Bad Request | Duplicate student or subject ID |
+| 404 | Not Found | Student or subject does not exist |
 
 ---
 
-# 10. Important Points to Remember
+# 13. Important Points to Remember
 
 1. A Controller handles incoming API requests.
 2. An Action Method handles a particular request.
@@ -770,111 +1215,16 @@ POST, PUT, and DELETE are not implemented in the provided code. Therefore, do no
 5. `List<Subject>` stores multiple subjects for one student.
 6. `static` makes the list a class-level member.
 7. `[HttpGet]` is used to retrieve data.
-8. `[Route("api/[controller]")]` defines the controller's base route.
-9. `FirstOrDefault()` searches for the first matching record.
-10. `Ok()` returns HTTP status code 200.
-11. `NotFound()` returns HTTP status code 404.
-12. `MapControllers()` maps controller endpoints.
-13. In-memory data is temporary and is not stored permanently in a database.
-
----
-
-# 11. Viva Questions and Answers
-
-**Q1. What is an API?**
-
-An API allows two applications to communicate with each other.
-
-**Q2. What is a Controller?**
-
-A Controller handles incoming HTTP requests and returns responses.
-
-**Q3. What is an Action Method?**
-
-An Action Method is a method inside a controller that handles a particular API request.
-
-**Q4. What is a Model?**
-
-A Model represents the structure of application data.
-
-**Q5. What is `ControllerBase`?**
-
-It is a base class used to create API controllers in ASP.NET Core.
-
-**Q6. What is `[ApiController]`?**
-
-It identifies a class as an API controller and enables API-specific behaviours.
-
-**Q7. What is `[HttpGet]`?**
-
-It specifies that an action method handles HTTP GET requests.
-
-**Q8. What is `IActionResult`?**
-
-It is a return type that allows an action method to return different HTTP responses.
-
-**Q9. What is `Ok()`?**
-
-It returns a successful HTTP response with status code 200.
-
-**Q10. What is `NotFound()`?**
-
-It returns HTTP status code 404 when the requested resource is not found.
-
-**Q11. What is `FirstOrDefault()`?**
-
-It returns the first matching element from a collection or the default value if no matching element exists.
-
-**Q12. What is in-memory storage?**
-
-It means storing data temporarily in the application's memory.
-
-**Q13. Why do we use `static List<Student>`?**
-
-It creates a class-level list that can be accessed by the controller's action methods without creating a separate list for every controller object.
-
-**Q14. What is the purpose of `MapControllers()`?**
-
-It maps controller routes so incoming requests can reach the appropriate action methods.
-
-**Q15. What is the difference between GET and POST?**
-
-GET is used to retrieve data, whereas POST is generally used to create new data.
-
-**Q16. What is the difference between PUT and DELETE?**
-
-PUT is used to update existing data, whereas DELETE is used to remove data.
-
-**Q17. Does this practical use a database?**
-
-No. It uses a static in-memory list to store sample student records.
-
-**Q18. What happens if we request a student ID that does not exist?**
-
-The API returns a 404 Not Found response.
-
-**Q19. Can one student have multiple subjects?**
-
-Yes. We use `List<Subject>` inside the Student class.
-
-**Q20. What does `[Route("api/[controller]")]` mean?**
-
-It creates a route using the controller name. For `StudentController`, the route becomes `/api/Student`.
-
----
-
-# 12. Conclusion
-
-In this practical, we created Student and Subject model classes and stored student records in a static in-memory list.
-
-We created a Student Controller and implemented three GET API action methods:
-
-1. Get all students.
-2. Get a student by ID.
-3. Get subjects of a particular student.
-
-We also learned about Controllers, Action Methods, Models, HTTP GET, IActionResult, Ok(), NotFound(), and API routing in ASP.NET Core Web API.
-
-**Result:** Successfully created and tested three GET APIs for retrieving student and subject information.
-
----
+8. `[HttpPost]` is used to add new data.
+9. `[HttpPut]` is used to update existing data.
+10. `[HttpDelete]` is used to remove data.
+11. `[Route("api/[controller]")]` defines the controller's base route.
+12. `FirstOrDefault()` searches for the first matching record.
+13. `Add()` inserts an object into a list.
+14. `Remove()` removes an object from a list.
+15. `Ok()` returns HTTP status code 200.
+16. `CreatedAtAction()` returns HTTP status code 201.
+17. `BadRequest()` returns HTTP status code 400.
+18. `NotFound()` returns HTTP status code 404.
+19. `MapControllers()` maps controller endpoints.
+20. In-memory data is temporary and is not stored permanently in a database.
