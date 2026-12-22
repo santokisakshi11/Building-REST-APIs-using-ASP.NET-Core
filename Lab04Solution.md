@@ -246,6 +246,141 @@ namespace Lab4.Controllers
             return Ok(student);
         }
 
+          // 3. GET: Fetch subjects of a student
+        [HttpGet("{id}/subjects")]
+        public ActionResult<List<Subject>> GetStudentSubjects(int id)
+        {
+            var student = students.Find(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            return Ok(student.Subjects);
+        }
+
+        // 4. POST: Add a new student
+        [HttpPost]
+        public ActionResult<Student> AddStudent(Student student)
+        {
+            var existingstudent = students.Find(
+                s => s.Id == student.Id
+            );
+
+            if (existingstudent != null)
+            {
+                return BadRequest("Student ID already exists.");
+            }
+
+            students.Add(student);
+
+            return Ok(student);
+        }
+
+        // 5. PUT: Update student details
+        [HttpPut("{id}")]
+        public ActionResult<Student> UpdateStudent(int id, Student student)
+        {
+            // Find student using ID from the URL
+            var existingstudent = students.Find(s => s.Id == id);
+
+            if (existingstudent == null)
+            {
+                return NotFound("Student not found.");
+            }
+
+            existingstudent.Name = student.Name;
+            existingstudent.Subjects = student.Subjects;
+
+            return Ok(existingstudent);
+        }
+
+        // 6. DELETE: Delete a student
+        [HttpDelete("{id}")]
+        public IActionResult DeleteStudent(int id)
+        {
+            var student = students.Find(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            students.Remove(student);
+
+            return Ok("Student deleted successfully");
+        }
+
+        // 7. POST: Add a subject to a student
+        [HttpPost("{id}/subjects")]
+        public IActionResult AddSubject(int id, Subject subject)
+        {
+            var student = students.Find(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            student.Subjects.Add(subject);
+
+            return Ok(student);
+        }
+
+        // 8. PUT: Update a subject
+        [HttpPut("{id}/subjects/{subjectName}")]
+        public IActionResult UpdateSubject(
+            int id,
+            string subjectName,
+            Subject subject)
+        {
+            var student = students.Find(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            var existingSubject = student.Subjects.Find(
+                s => s.SubjectName == subjectName
+            );
+
+            if (existingSubject == null)
+            {
+                return NotFound("Subject not found");
+            }
+
+            existingSubject.SubjectName = subject.SubjectName;
+            existingSubject.Marks = subject.Marks;
+
+            return Ok(existingSubject);
+        }
+
+        // 9. DELETE: Delete a subject
+        [HttpDelete("{id}/subjects/{subjectName}")]
+        public IActionResult DeleteSubject(int id, string subjectName)
+        {
+            var student = students.Find(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound("Student not found");
+            }
+
+            var subject = student.Subjects.Find(
+                s => s.SubjectName == subjectName
+            );
+
+            if (subject == null)
+            {
+                return NotFound("Subject not found");
+            }
+
+            student.Subjects.Remove(subject);
+
+            return Ok("Subject deleted successfully");
+        }
     }
 }
 ```
