@@ -252,8 +252,6 @@ namespace Lab6.Data
 - `DbSet<Role>` — represents the Roles table.
 - `DbSet<User>` — represents the Users table.
 
-**Important:** At this stage, we have only created DbContext and declared our DbSet properties. We will configure Primary Keys, Foreign Keys and relationships in the next sections.
-
 ---
 
 ## 8. What is OnModelCreating()?
