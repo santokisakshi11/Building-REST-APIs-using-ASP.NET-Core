@@ -171,6 +171,7 @@ We use DbContext to:
 - Configure Primary Keys, Foreign Keys and relationships.
 
 ### Simple understanding
+
 Instead of writing SQL queries for every operation, Entity Framework Core allows us to work with C# objects and translates our operations into SQL queries.
 
 ## 6. What is DbSet?
@@ -204,8 +205,6 @@ We can use `Roles` to perform database operations such as retrieving, adding, up
 - DbContext manages the database.
 - DbSet represents a particular table and its records.
 
----
-
 ## 7. Create DbContext Class
 
 Create a folder named `Data` and add a class named `AppDbContext.cs`.
@@ -221,7 +220,9 @@ Lab6
           └── AppDbContext.cs
 ```
 
-### AppDbContext.cs
+### AppDbContext.cs (Basic Version)
+
+First, let's create a basic DbContext class and understand how to declare DbSet properties.
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -237,21 +238,8 @@ namespace Lab6.Data
         }
 
         public DbSet<Role> Roles { get; set; }
+
         public DbSet<User> Users { get; set; }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            // Role Primary Key
-            modelBuilder.Entity<Role>()
-                .HasKey(r => r.RoleId);
-
-            // Role and User Relationship
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.Role)
-                .WithMany(r => r.Users)
-                .HasForeignKey(u => u.RoleId)
-                .OnDelete(DeleteBehavior.NoAction);
-        }
     }
 }
 ```
@@ -262,7 +250,8 @@ namespace Lab6.Data
 - Constructor — receives database configuration and passes it to the base DbContext.
 - `DbSet<Role>` — represents the Roles table.
 - `DbSet<User>` — represents the Users table.
-- `OnModelCreating()` — used to configure entity properties, keys, relationships and other database rules.
+
+**Important:** At this stage, we have only created DbContext and declared our DbSet properties. We will configure Primary Keys, Foreign Keys and relationships in the next sections.
 
 ---
 
@@ -280,30 +269,47 @@ We use it to define:
 - Delete behaviors.
 - Other database rules.
 
-## 9. Configure Primary Key and Foreign Key Manually Using Fluent API
+## 9. Configure Primary Key and Foreign Key Using Fluent API
 
-We have already seen Data Annotations such as `[Key]` to define a Primary Key.
+**Fluent API** is a way of configuring database rules using methods inside the `OnModelCreating()` method.
 
-Now, let's understand how to define the same rule manually using Fluent API.
+Instead of writing attributes above Model properties, we configure database rules directly inside DbContext.
 
 ### A. Configure Primary Key
+
+A **Primary Key (PK)** is a column that uniquely identifies each record in a table.
+
+For example, every role has a unique RoleId.
 
 ```csharp
 modelBuilder.Entity<Role>()
     .HasKey(r => r.RoleId);
 ```
 
-This code defines RoleId as the Primary Key without using the `[Key]` attribute.
+This code defines `RoleId` as the Primary Key.
 
-### B. Configure Role and User Relationship
+### B. Configure Foreign Key
+
+A **Foreign Key (FK)** is a column that connects one table with another table.
+
+For example, the `RoleId` column in the Users table connects each user with a role.
+
+### C. Configure Role and User Relationship
 
 ```csharp
 modelBuilder.Entity<User>()
-    .HasOne(u => u.Role) //Each user is related to one role.
-    .WithMany(r => r.Users) //One role can have many users
+    .HasOne(u => u.Role)
+    .WithMany(r => r.Users)
     .HasForeignKey(u => u.RoleId)
-    .OnDelete(DeleteBehavior.NoAction); //Prevent automatic delteion
+    .OnDelete(DeleteBehavior.NoAction);
 ```
+
+### Understanding the code
+
+- `HasOne(u => u.Role)` — each user is associated with one role.
+- `WithMany(r => r.Users)` — one role can have many users.
+- `HasForeignKey(u => u.RoleId)` — specifies RoleId in the User table as the Foreign Key.
+- `OnDelete(DeleteBehavior.NoAction)` — prevents the database from automatically deleting related users when a role is deleted.
 
 ### Relationship Diagram
 
@@ -326,6 +332,54 @@ modelBuilder.Entity<User>()
 
 For example, the Student role can be assigned to many users, but each user belongs to one role.
 
+### D. Complete AppDbContext.cs Code
+
+Now that we understand DbContext, DbSet, Primary Keys, Foreign Keys and relationships, let's combine everything into one complete DbContext class.
+
+**AppDbContext.cs**
+
+```csharp
+using Microsoft.EntityFrameworkCore;
+using Lab6.Models;
+
+namespace Lab6.Data
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options)
+            : base(options)
+        {
+        }
+
+        // DbSet Properties
+        public DbSet<Role> Roles { get; set; }
+
+        public DbSet<User> Users { get; set; }
+
+        // Configure Primary Keys and Relationships
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Role Primary Key
+            modelBuilder.Entity<Role>()
+                .HasKey(r => r.RoleId);
+
+            // User Primary Key
+            modelBuilder.Entity<User>()
+                .HasKey(u => u.UserId);
+
+            // Role and User Relationship
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.RoleId)
+                .OnDelete(DeleteBehavior.NoAction);
+        }
+    }
+}
+```
+
 ### Difference between Data Annotations and Fluent API
 
 | Data Annotations | Fluent API |
@@ -337,15 +391,27 @@ For example, the Student role can be assigned to many users, but each user belon
 
 **Important:** Both approaches can configure database rules. Fluent API takes precedence when the same configuration is specified in both places.
 
-### Delete Behavior
+### E. Delete Behavior
 
 Delete behavior defines what happens to related records when a record is deleted.
 
-- `Cascade`: Automatically deletes related records.
-- `NoAction`: Does not automatically delete related records. The database prevents deletion if related records still exist.
+Common delete behaviors:
+
+| Delete Behavior | Meaning |
+|---|---|
+| `Cascade` | Automatically deletes related records. |
+| `NoAction` | Does not automatically delete related records. The database prevents deletion if related records still exist. |
+| `Restrict` | Prevents deletion when related records exist, where supported by the database provider. |
+
+**Example:**
+
+```csharp
+.OnDelete(DeleteBehavior.NoAction);
+```
+
+Here, if we try to delete a Role that is assigned to existing Users, SQL Server will prevent the deletion.
 
 ---
-
 ## 10. Connection String in appsettings.json
 
 A **connection string** contains information required to connect our application to the database.
