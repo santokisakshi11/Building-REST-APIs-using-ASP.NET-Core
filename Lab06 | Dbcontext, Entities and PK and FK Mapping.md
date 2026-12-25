@@ -297,10 +297,10 @@ For example, the `RoleId` column in the Users table connects each user with a ro
 
 ```csharp
 modelBuilder.Entity<User>()
-    .HasOne(u => u.Role)
-    .WithMany(r => r.Users)
+    .HasOne(u => u.Role) //Each user is related to one role.
+    .WithMany(r => r.Users) //One role can have many users
     .HasForeignKey(u => u.RoleId)
-    .OnDelete(DeleteBehavior.NoAction);
+    .OnDelete(DeleteBehavior.NoAction); //Prevent automatic delteion
 ```
 
 ### Understanding the code
