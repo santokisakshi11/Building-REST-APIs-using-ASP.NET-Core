@@ -150,6 +150,17 @@ public class Role
     public ICollection<User> Users { get; set; } = new List<User>();
 }
 ```
+```
+public class User
+{
+    public int UserId { get; set; }
+
+    public int RoleId { get; set; }
+
+    [ForeignKey("RoleId")]
+    public Role Role { get; set; }
+}
+```
 
 **Remember:** Data Annotations allow us to define database rules directly inside the Model class.
 
