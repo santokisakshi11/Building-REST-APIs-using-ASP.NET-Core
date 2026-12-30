@@ -251,7 +251,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 ```
 
 **Remember:** - HasIndex() → Works with indexes.
-              - Property() → Works with column properties.
+- Property() → Works with column properties.
 ---
 
 ## 8. What is Entity Framework Core Migration?
