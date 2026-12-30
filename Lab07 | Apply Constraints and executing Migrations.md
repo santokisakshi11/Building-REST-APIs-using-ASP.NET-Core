@@ -250,6 +250,8 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
           "Credits BETWEEN 1 AND 6"));
 ```
 
+**Remember:** - HasIndex() → Works with indexes.
+              - Property() → Works with column properties.
 ---
 
 ## 8. What is Entity Framework Core Migration?
