@@ -248,6 +248,11 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
     modelBuilder.Entity<Course>()
     .ToTable(t => t.HasCheckConstraint("CK_Course_Credits",
           "Credits BETWEEN 1 AND 6"));
+
+    modelBuilder.Entity<Submission>()
+    .ToTable(t => t.HasCheckConstraint(
+        "CK_Submission_Status",
+        "Status IN ('Submitted', 'Graded', 'Late')"));
 ```
 
 **Remember:** - HasIndex() → Works with indexes.
