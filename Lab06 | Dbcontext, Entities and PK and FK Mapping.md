@@ -150,7 +150,9 @@ public class Role
     public ICollection<User> Users { get; set; } = new List<User>();
 }
 ```
-```
+```csharp
+using System.ComponentModel.DataAnnotations;
+
 public class User
 {
     public int UserId { get; set; }
@@ -259,7 +261,7 @@ namespace Lab6.Data
 ### Understanding the code
 
 - `AppDbContext : DbContext` — our class inherits the functionality of EF Core's DbContext.
-- Constructor — receives database configuration and passes it to the base DbContext.
+- `Constructor` — receives database configuration and passes it to the base DbContext.
 - `DbSet<Role>` — represents the Roles table.
 - `DbSet<User>` — represents the Users table.
 
@@ -320,27 +322,6 @@ modelBuilder.Entity<User>()
 - `WithMany(r => r.Users)` — one role can have many users.
 - `HasForeignKey(u => u.RoleId)` — specifies RoleId in the User table as the Foreign Key.
 - `OnDelete(DeleteBehavior.NoAction)` — prevents the database from automatically deleting related users when a role is deleted.
-
-### Relationship Diagram
-
-```text
-          ROLES
-    -----------------
-    RoleId (PK)
-    RoleName
-          |
-          | One Role can have
-          | many Users
-          |
-          v
-          USERS
-    -----------------
-    UserId (PK)
-    UserName
-    RoleId (FK)
-```
-
-For example, the Student role can be assigned to many users, but each user belongs to one role.
 
 ### D. Complete AppDbContext.cs Code
 
